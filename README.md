@@ -44,8 +44,8 @@ Limits:
   goes out, the pending change ends and the user is asked to try again in one
   hour.
 
-The extension rejects the change on the server: the posted address is never
-stored by the user settings module, also not by a request that was built by hand.
+The extension rejects the change on the server: the user settings module never
+stores the posted address.
 
 ### Forbid the change of the own address
 
