@@ -1,0 +1,45 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  Netresearch\NrBeEmailConfirm\:
+    resource: '../Classes/*'
+
+  Netresearch\NrBeEmailConfirm\Hook\SetupModuleEmailChangeHook:
+    public: true
+
+  Netresearch\NrBeEmailConfirm\Controller\EmailChangeConfirmationController:
+    public: true
+
+  nrBeEmailConfirm.requestRateLimiterFactory:
+    class: Symfony\Component\RateLimiter\RateLimiterFactory
+    arguments:
+      $config:
+        id: 'nr-be-email-confirm-request'
+        policy: 'sliding_window'
+        limit: 3
+        interval: '1 hour'
+      $storage: '@TYPO3\CMS\Core\RateLimiter\Storage\CachingFrameworkStorage'
+
+  nrBeEmailConfirm.failureRateLimiterFactory:
+    class: Symfony\Component\RateLimiter\RateLimiterFactory
+    arguments:
+      $config:
+        id: 'nr-be-email-confirm-failure'
+        policy: 'sliding_window'
+        limit: 5
+        interval: '1 hour'
+      $storage: '@TYPO3\CMS\Core\RateLimiter\Storage\CachingFrameworkStorage'
+
+  Netresearch\NrBeEmailConfirm\Service\EmailChangeConfirmation:
+    public: true
+    arguments:
+      $requestRateLimiterFactory: '@nrBeEmailConfirm.requestRateLimiterFactory'
+      $failureRateLimiterFactory: '@nrBeEmailConfirm.failureRateLimiterFactory'
+
+  Netresearch\NrBeEmailConfirm\EventListener\AddConfirmationButtonToSetupModule:
+    tags:
+      - name: event.listener
+        identifier: 'nr-be-email-confirm/setup-module-button'

@@ -1,0 +1,44 @@
+<html
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    data-namespace-typo3-fluid="true"
+>
+<f:layout name="Module" />
+
+<f:section name="Content">
+    <h1><f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.title" /></h1>
+    <p>
+        <f:if condition="{currentEmailAddress}">
+            <f:then><f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.text" arguments="{0: pendingEmailAddress}" /></f:then>
+            <f:else><f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.text.firstAddress" arguments="{0: pendingEmailAddress}" /></f:else>
+        </f:if>
+    </p>
+    <form action="{actionUri}" method="post" id="nr-be-email-confirm-form">
+        <input type="hidden" name="formToken" value="{formToken}" />
+        <div class="form-group">
+            <label class="form-label" for="nr-be-email-confirm-code">
+                <f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.code" />
+            </label>
+            <input
+                type="text"
+                class="form-control"
+                id="nr-be-email-confirm-code"
+                name="code"
+                inputmode="numeric"
+                pattern="[0-9]{6}"
+                maxlength="6"
+                autocomplete="one-time-code"
+                required
+                autofocus
+            />
+        </div>
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary" name="confirm" value="1">
+                <f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.submit" />
+            </button>
+            <button type="submit" class="btn btn-default" name="cancel" value="1" formnovalidate>
+                <f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.cancel" />
+            </button>
+        </div>
+    </form>
+</f:section>
+</html>

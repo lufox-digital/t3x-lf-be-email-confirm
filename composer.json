@@ -1,0 +1,82 @@
+{
+    "name": "netresearch/nr-be-email-confirm",
+    "description": "Backend users confirm a change of their own email address with a code sent to the current address. Administrators can forbid users to change their own address.",
+    "license": "GPL-2.0-or-later",
+    "type": "typo3-cms-extension",
+    "keywords": [
+        "TYPO3",
+        "backend",
+        "email",
+        "user settings",
+        "security"
+    ],
+    "authors": [
+        {
+            "name": "Lufox Digital GmbH",
+            "homepage": "https://www.lufox.de/",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "typo3/cms-backend": "^13.4 || ^14.3",
+        "typo3/cms-core": "^13.4 || ^14.3",
+        "typo3/cms-fluid": "^13.4 || ^14.3",
+        "typo3/cms-setup": "^13.4 || ^14.3"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.68",
+        "netresearch/typo3-ci-workflows": "^2.3.2",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpunit/phpunit": "^11.5 || ^12.1",
+        "typo3/testing-framework": "^8.2 || ^9.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Netresearch\\NrBeEmailConfirm\\": "Classes/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Netresearch\\NrBeEmailConfirm\\Tests\\": "Tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "phpstan/extension-installer": true,
+            "typo3/class-alias-loader": true,
+            "typo3/cms-composer-installers": true,
+            "ergebnis/composer-normalize": true,
+            "captainhook/hook-installer": false,
+            "a9f/fractor-extension-installer": true,
+            "infection/extension-installer": true
+        },
+        "bin-dir": ".Build/bin",
+        "vendor-dir": ".Build/vendor"
+    },
+    "extra": {
+        "typo3/cms": {
+            "extension-key": "nr_be_email_confirm",
+            "version": "0.1.0",
+            "web-dir": ".Build/Web",
+            "Package": {
+                "providesPackages": {}
+            }
+        }
+    },
+    "scripts": {
+        "ci:cgl": "php-cs-fixer fix --config Build/.php-cs-fixer.php",
+        "ci:test:php:cgl": "php-cs-fixer fix --config Build/.php-cs-fixer.php --dry-run --diff",
+        "ci:test:php:phpstan": "phpstan analyse -c Build/phpstan.neon",
+        "ci:test:php:functional": "phpunit -c Build/phpunit.functional.xml",
+        "ci:test:php:all": [
+            "@ci:test:php:cgl",
+            "@ci:test:php:phpstan",
+            "@ci:test:php:functional"
+        ]
+    }
+}

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="en" datatype="plaintext" original="EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf" date="2026-12-20T00:00:00Z" product-name="nr_be_email_confirm">
+    <header/>
+    <body>
+      <trans-unit id="title">
+        <source>Email address</source>
+      </trans-unit>
+      <trans-unit id="change.requested">
+        <source>A confirmation code was sent to your current email address. Your email address changes after you enter the code on the confirmation page. Open it with the button &quot;Confirm new email address&quot; in the module header. Until then, your current email address stays in use.</source>
+      </trans-unit>
+      <trans-unit id="change.requested.firstAddress">
+        <source>A confirmation code was sent to the new email address. The address is stored after you enter the code on the confirmation page. Open it with the button &quot;Confirm new email address&quot; in the module header.</source>
+      </trans-unit>
+      <trans-unit id="change.rateLimited">
+        <source>Too many confirmation codes were requested or entered wrong. Your email address was not changed. Try again in one hour, or ask an administrator.</source>
+      </trans-unit>
+      <trans-unit id="change.mailFailed">
+        <source>The confirmation code could not be sent. Your email address was not changed. Ask an administrator for help.</source>
+      </trans-unit>
+      <trans-unit id="change.disallowed">
+        <source>You cannot change your email address yourself. Ask an administrator to change it.</source>
+      </trans-unit>
+      <trans-unit id="change.invalidAddress">
+        <source>The new email address is not valid. Your email address was not changed.</source>
+      </trans-unit>
+      <trans-unit id="button.confirm">
+        <source>Confirm new email address</source>
+      </trans-unit>
+      <trans-unit id="confirm.title">
+        <source>Confirm your new email address</source>
+      </trans-unit>
+      <trans-unit id="confirm.text">
+        <source>A confirmation code was sent to your current email address. Enter it to change your email address to &quot;%s&quot;.</source>
+      </trans-unit>
+      <trans-unit id="confirm.text.firstAddress">
+        <source>A confirmation code was sent to &quot;%s&quot;. Enter it to store this email address.</source>
+      </trans-unit>
+      <trans-unit id="confirm.code">
+        <source>Confirmation code</source>
+      </trans-unit>
+      <trans-unit id="confirm.submit">
+        <source>Confirm</source>
+      </trans-unit>
+      <trans-unit id="confirm.cancel">
+        <source>Cancel</source>
+      </trans-unit>
+      <trans-unit id="confirm.confirmed">
+        <source>Your email address was changed.</source>
+      </trans-unit>
+      <trans-unit id="confirm.cancelled">
+        <source>The change of your email address was cancelled.</source>
+      </trans-unit>
+      <trans-unit id="confirm.wrongCode">
+        <source>The confirmation code is wrong. Your email address was not changed.</source>
+      </trans-unit>
+      <trans-unit id="confirm.ended">
+        <source>The change of your email address ended: the code expired or was entered wrong too often. Your email address was not changed.</source>
+      </trans-unit>
+      <trans-unit id="confirm.rateLimited">
+        <source>Too many confirmation codes were entered wrong. Your email address was not changed. Try again in one hour, or ask an administrator.</source>
+      </trans-unit>
+      <trans-unit id="confirm.nothingPending">
+        <source>No change of your email address waits for confirmation.</source>
+      </trans-unit>
+      <trans-unit id="confirm.invalidForm">
+        <source>The form expired. Enter the code again.</source>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

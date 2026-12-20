@@ -1,0 +1,12 @@
+<f:layout name="SystemEmail" />
+<f:section name="Subject"><f:if condition="{firstAddress}"><f:then>Confirm your email address at "{typo3.sitename}"</f:then><f:else>Confirm the change of your email address at "{typo3.sitename}"</f:else></f:if></f:section>
+<f:section name="Title">Confirmation code for your email address</f:section>
+<f:section name="Main">
+<f:if condition="{firstAddress}"><f:then>The backend user {username} at "{typo3.sitename}" asked to use this email address for the account.</f:then><f:else>The backend user {username} at "{typo3.sitename}" asked to change the email address of the account to {newEmailAddress -> f:format.raw()}.</f:else></f:if>
+
+Enter this code on the confirmation page of the user settings. The code expires in {validMinutes} minutes.
+
+{code}
+
+If you did not ask for this, do not enter the code. Change your password, because somebody else may know it.
+</f:section>

@@ -1,0 +1,2 @@
+# cat=basic; type=boolean; label=Disallow email change:Backend users cannot change their own email address in the user settings. Administrators still change any address in the backend user record.
+disallowEmailChange = 0
