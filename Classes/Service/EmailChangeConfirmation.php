@@ -18,6 +18,7 @@ use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Crypto\HashService;
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Locking\LockFactory;
 use TYPO3\CMS\Core\Mail\FluidEmail;
 use TYPO3\CMS\Core\Mail\MailerInterface;
 use TYPO3\CMS\Core\Mail\TemplatedEmailFactory;
@@ -49,6 +50,7 @@ final readonly class EmailChangeConfirmation
         private RateLimiterFactory $requestRateLimiterFactory,
         private RateLimiterFactory $failureRateLimiterFactory,
         private LoggerInterface $logger,
+        private LockFactory $lockFactory,
     ) {}
 
     /**
@@ -87,7 +89,7 @@ final readonly class EmailChangeConfirmation
         $userKey = $this->getUserKey($backendUser);
 
         if ($this->isLockedByFailures($userKey)
-            || !$this->requestRateLimiterFactory->create($userKey)->consume()->isAccepted()
+            || !$this->consume($this->requestRateLimiterFactory, $userKey)
         ) {
             $this->cancel($backendUser);
 
@@ -144,7 +146,7 @@ final readonly class EmailChangeConfirmation
             return ConfirmationOutcome::Ended;
         }
 
-        if (!$this->failureRateLimiterFactory->create($this->getUserKey($backendUser))->consume()->isAccepted()) {
+        if (!$this->consume($this->failureRateLimiterFactory, $this->getUserKey($backendUser))) {
             $this->cancel($backendUser);
 
             return ConfirmationOutcome::RateLimited;
@@ -233,6 +235,22 @@ final readonly class EmailChangeConfirmation
         return ['email' => $email, 'hmac' => $hmac, 'expires' => $expires, 'attempts' => $attempts];
     }
 
+    /**
+     * The limiter storage has no lock of its own, so parallel requests of one user
+     * are serialized here.
+     */
+    private function consume(RateLimiterFactory $factory, string $userKey): bool
+    {
+        $lock = $this->lockFactory->createLocker('nr-be-email-confirm-' . $userKey);
+        $lock->acquire();
+
+        try {
+            return $factory->create($userKey)->consume()->isAccepted();
+        } finally {
+            $lock->release();
+        }
+    }
+
     private function isLockedByFailures(string $userKey): bool
     {
         return $this->failureRateLimiterFactory->create($userKey)->consume(0)->getRemainingTokens() === 0;
@@ -240,7 +258,11 @@ final readonly class EmailChangeConfirmation
 
     private function createHmac(BackendUserAuthentication $backendUser, string $newEmailAddress, string $code): string
     {
-        return $this->hashService->hmac($this->getUserId($backendUser) . '|' . $newEmailAddress . '|' . $code, self::class);
+        // The current address is part of the input: a code ends being valid when the address changes
+        return $this->hashService->hmac(
+            $this->getUserId($backendUser) . '|' . $this->getCurrentEmailAddress($backendUser) . '|' . $newEmailAddress . '|' . $code,
+            self::class,
+        );
     }
 
     private function createEmail(ServerRequestInterface $request): FluidEmail

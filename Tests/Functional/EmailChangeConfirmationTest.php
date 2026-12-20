@@ -16,6 +16,7 @@ use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
+use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
 use TYPO3\CMS\Core\FormProtection\FormProtectionFactory;
 use TYPO3\CMS\Core\Http\NormalizedParams;
@@ -97,6 +98,20 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertSame('admin@example.com', $this->getStoredEmailAddress(1));
         self::assertNull($this->getPendingSession());
         self::assertSame(1, $this->countSentMails());
+    }
+
+    #[Test]
+    public function codeDoesNotConfirmAfterAdministratorChangedTheAddress(): void
+    {
+        $this->logIn(self::EDITOR);
+        $this->submitSetupModule('new@example.com');
+        $code = $this->getSentCode();
+        $this->get(ConnectionPool::class)->getConnectionForTable('be_users')
+            ->update('be_users', ['email' => 'admin-set@example.com'], ['uid' => self::EDITOR]);
+        $this->reloadBackendUser();
+        $this->submitConfirmation(['code' => $code]);
+
+        self::assertSame('admin-set@example.com', $this->getStoredEmailAddress(self::EDITOR));
     }
 
     #[Test]
