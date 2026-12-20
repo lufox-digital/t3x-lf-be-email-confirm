@@ -50,7 +50,7 @@ final readonly class SetupModuleEmailChangeHook
         $stored          = is_scalar($storedValue) ? (string) $storedValue : '';
         $newEmailAddress = is_scalar($submitted) ? trim((string) $submitted) : '';
 
-        if ($newEmailAddress === $stored) {
+        if ($newEmailAddress === trim($stored)) {
             return;
         }
 

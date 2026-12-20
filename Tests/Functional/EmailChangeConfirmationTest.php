@@ -101,6 +101,17 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function storedAddressWithSurroundingSpacesStartsNoChange(): void
+    {
+        $this->get(ConnectionPool::class)->getConnectionForTable('be_users')
+            ->update('be_users', ['email' => 'old@example.com '], ['uid' => self::EDITOR]);
+        $this->logIn(self::EDITOR);
+        $this->submitSetupModule('old@example.com ');
+
+        self::assertSame(0, $this->countSentMails());
+    }
+
+    #[Test]
     public function codeDoesNotConfirmAfterAdministratorChangedTheAddress(): void
     {
         $this->logIn(self::EDITOR);
