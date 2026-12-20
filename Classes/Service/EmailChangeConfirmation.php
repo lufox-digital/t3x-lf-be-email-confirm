@@ -171,6 +171,12 @@ final readonly class EmailChangeConfirmation
             return ConfirmationOutcome::Ended;
         }
 
+        if ($this->isLockedByFailures($this->getUserKey($backendUser))) {
+            $this->cancel($backendUser);
+
+            return ConfirmationOutcome::RateLimited;
+        }
+
         $backendUser->setAndSaveSessionData(self::SESSION_KEY, $pending);
 
         return ConfirmationOutcome::WrongCode;

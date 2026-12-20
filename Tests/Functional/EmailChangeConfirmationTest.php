@@ -185,6 +185,8 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
             $this->submitConfirmation(['code' => $this->getWrongCode()]);
         }
 
+        self::assertNull($this->getPendingSession());
+
         $response = $this->submitConfirmation(['code' => $this->getSentCode()]);
 
         self::assertSame(2, $this->countSentMails());
