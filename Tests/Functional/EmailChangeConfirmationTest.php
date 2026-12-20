@@ -328,6 +328,17 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function storedAddressOfOnlySpacesCountsAsNoAddress(): void
+    {
+        $this->get(ConnectionPool::class)->getConnectionForTable('be_users')
+            ->update('be_users', ['email' => ' '], ['uid' => self::EDITOR]);
+        $this->logIn(self::EDITOR);
+        $this->submitSetupModule('new@example.com');
+
+        self::assertMatchesRegularExpression('/^To: new@example\.com\r?$/m', $this->getSentMail());
+    }
+
+    #[Test]
     public function refusedRequestKeepsTheEarlierPendingChange(): void
     {
         $this->logIn(self::EDITOR);

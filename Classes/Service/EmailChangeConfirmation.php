@@ -95,7 +95,7 @@ final readonly class EmailChangeConfirmation
         }
 
         $currentEmailAddress = $this->getCurrentEmailAddress($backendUser);
-        $recipient           = $currentEmailAddress !== '' ? $currentEmailAddress : $newEmailAddress;
+        $recipient           = trim($currentEmailAddress) !== '' ? $currentEmailAddress : $newEmailAddress;
         $code                = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
         try {
@@ -103,7 +103,7 @@ final readonly class EmailChangeConfirmation
                 ->to(new Address($recipient, $this->getUserField($backendUser, 'realName')))
                 ->assign('code', $code)
                 ->assign('newEmailAddress', $newEmailAddress)
-                ->assign('firstAddress', $currentEmailAddress === '')
+                ->assign('firstAddress', $recipient === $newEmailAddress)
                 ->assign('username', $this->getUserField($backendUser, 'username'))
                 ->assign('validMinutes', intdiv(self::LIFETIME, 60))
                 ->setTemplate('NrBeEmailConfirm/ConfirmationCode');
