@@ -112,6 +112,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $this->submitConfirmation(['code' => $code]);
 
         self::assertSame('admin-set@example.com', $this->getStoredEmailAddress(self::EDITOR));
+        self::assertNull($this->get(\Netresearch\NrBeEmailConfirm\Service\EmailChangeConfirmation::class)->getPendingEmailAddress($GLOBALS['BE_USER']));
     }
 
     #[Test]

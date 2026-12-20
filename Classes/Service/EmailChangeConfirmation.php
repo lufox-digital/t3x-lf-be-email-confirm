@@ -111,6 +111,7 @@ final readonly class EmailChangeConfirmation
                 ->setTemplate('NrBeEmailConfirm/ConfirmationCode');
             $backendUser->setAndSaveSessionData(self::SESSION_KEY, [
                 'email'    => $newEmailAddress,
+                'current'  => $currentEmailAddress,
                 'hmac'     => $this->createHmac($backendUser, $newEmailAddress, $code),
                 'expires'  => time() + self::LIFETIME,
                 'attempts' => 0,
@@ -207,7 +208,7 @@ final readonly class EmailChangeConfirmation
     }
 
     /**
-     * @return array{email: string, hmac: string, expires: int, attempts: int}|null
+     * @return array{email: string, current: string, hmac: string, expires: int, attempts: int}|null
      */
     private function getPending(BackendUserAuthentication $backendUser): ?array
     {
@@ -218,21 +219,22 @@ final readonly class EmailChangeConfirmation
         }
 
         $email    = $pending['email'] ?? null;
+        $current  = $pending['current'] ?? null;
         $hmac     = $pending['hmac'] ?? null;
         $expires  = $pending['expires'] ?? null;
         $attempts = $pending['attempts'] ?? null;
 
-        if (!is_string($email) || !is_string($hmac) || !is_int($expires) || !is_int($attempts)) {
+        if (!is_string($email) || !is_string($current) || !is_string($hmac) || !is_int($expires) || !is_int($attempts)) {
             return null;
         }
 
-        if ($expires < time()) {
+        if ($expires < time() || $current !== $this->getCurrentEmailAddress($backendUser)) {
             $this->cancel($backendUser);
 
             return null;
         }
 
-        return ['email' => $email, 'hmac' => $hmac, 'expires' => $expires, 'attempts' => $attempts];
+        return ['email' => $email, 'current' => $current, 'hmac' => $hmac, 'expires' => $expires, 'attempts' => $attempts];
     }
 
     /**
