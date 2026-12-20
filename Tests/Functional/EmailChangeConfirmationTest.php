@@ -232,7 +232,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $html = $this->submitSetupModule('d@example.com');
 
         self::assertSame(3, $this->countSentMails());
-        self::assertNull($this->getPendingSession());
+        self::assertSame('c@example.com', $this->getPendingSession()['email'] ?? null);
         self::assertStringContainsString('Try again in one hour', $html);
     }
 
@@ -325,6 +325,20 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertNull($this->getPendingSession());
         self::assertSame(0, $this->countSentMails());
         self::assertStringContainsString('The confirmation code could not be sent', $html);
+    }
+
+    #[Test]
+    public function refusedRequestKeepsTheEarlierPendingChange(): void
+    {
+        $this->logIn(self::EDITOR);
+        $this->submitSetupModule('first@example.com');
+        $this->submitSetupModule('second@example.com');
+        $this->submitSetupModule('third@example.com');
+        $code = $this->getSentCode();
+        $this->submitSetupModule('fourth@example.com');
+        $this->submitConfirmation(['code' => $code]);
+
+        self::assertSame('third@example.com', $this->getStoredEmailAddress(self::EDITOR));
     }
 
     #[Test]

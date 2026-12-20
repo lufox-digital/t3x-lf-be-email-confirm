@@ -91,8 +91,6 @@ final readonly class EmailChangeConfirmation
         if ($this->isLockedByFailures($userKey)
             || !$this->consume($this->requestRateLimiterFactory, $userKey)
         ) {
-            $this->cancel($backendUser);
-
             return RequestOutcome::RateLimited;
         }
 
