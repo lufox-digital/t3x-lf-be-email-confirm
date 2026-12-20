@@ -8,5 +8,5 @@ Enter this code on the confirmation page of the user settings. The code expires 
 
 {code}
 
-If you did not ask for this, do not enter the code. Change your password, because somebody else may know it.
+<f:if condition="{firstAddress}"><f:then>If you do not know this account, ignore this email.</f:then><f:else>If you did not ask for this, do not enter the code. Change your password, because somebody else may know it.</f:else></f:if>
 </f:section>

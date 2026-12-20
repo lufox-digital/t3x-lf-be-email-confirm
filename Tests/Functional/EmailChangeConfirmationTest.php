@@ -262,6 +262,9 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertSame(1, $this->countSentMails());
         self::assertMatchesRegularExpression('/^To: new@example\.com\r?$/m', $this->getSentMail());
         self::assertStringContainsString('A confirmation code was sent to the new email address', $html);
+        $mailText = quoted_printable_decode($this->getSentMail());
+        self::assertStringContainsString('If you do not know this account, ignore this email', $mailText);
+        self::assertStringNotContainsString('Change your password', $mailText);
 
         $this->submitConfirmation(['code' => $this->getSentCode()]);
 

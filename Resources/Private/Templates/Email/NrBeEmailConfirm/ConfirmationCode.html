@@ -13,6 +13,6 @@
     </p>
     <p style="font-size: 2em; letter-spacing: 0.2em;"><strong>{code}</strong></p>
     <p>
-        If you did not ask for this, do not enter the code. Change your password, because somebody else may know it.
+        <f:if condition="{firstAddress}"><f:then>If you do not know this account, ignore this email.</f:then><f:else>If you did not ask for this, do not enter the code. Change your password, because somebody else may know it.</f:else></f:if>
     </p>
 </f:section>
