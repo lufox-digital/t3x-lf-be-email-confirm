@@ -265,6 +265,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $mailText = quoted_printable_decode($this->getSentMail());
         self::assertStringContainsString('If you do not know this account, ignore this email', $mailText);
         self::assertStringNotContainsString('Change your password', $mailText);
+        self::assertStringNotContainsString('backend user noaddress', $mailText);
 
         $this->submitConfirmation(['code' => $this->getSentCode()]);
 

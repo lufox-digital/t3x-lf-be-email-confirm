@@ -4,7 +4,7 @@
 <f:section name="Main">
     <p>
         <f:if condition="{firstAddress}">
-            <f:then>The backend user <strong>{username}</strong> at &quot;{typo3.sitename}&quot; asked to use this email address for the account.</f:then>
+            <f:then>Somebody entered this email address for a backend account at &quot;{typo3.sitename}&quot;.</f:then>
             <f:else>The backend user <strong>{username}</strong> at &quot;{typo3.sitename}&quot; asked to change the email address of the account to <strong>{newEmailAddress}</strong>.</f:else>
         </f:if>
     </p>
