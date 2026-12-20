@@ -106,8 +106,15 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $this->submitSetupModule('new@example.com');
         $response = $this->submitConfirmation(['code' => $this->getWrongCode()]);
 
+        $html = (string) $response->getBody();
         self::assertSame(200, $response->getStatusCode());
-        self::assertStringContainsString('The confirmation code is wrong', (string) $response->getBody());
+        self::assertStringContainsString('The confirmation code is wrong', $html);
+        self::assertStringContainsString('new@example.com', $html);
+        self::assertStringContainsString('maxlength="6"', $html);
+        self::assertStringNotContainsString('pattern=', $html);
+        self::assertStringContainsString('autocomplete="one-time-code"', $html);
+        self::assertStringContainsString('inputmode="numeric"', $html);
+        self::assertMatchesRegularExpression('/name="formToken" value="[0-9a-f]{20,}"/', $html);
         self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
         self::assertNotNull($this->getPendingSession());
     }
