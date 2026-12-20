@@ -219,6 +219,18 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function disallowingTheChangeEndsAPendingChange(): void
+    {
+        $this->logIn(self::EDITOR);
+        $this->submitSetupModule('new@example.com');
+        $this->setConfigurationValue('EXTENSIONS', 'nr_be_email_confirm', ['disallowEmailChange' => '1']);
+        $this->submitConfirmation(['code' => $this->getSentCode()]);
+
+        self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
+        self::assertNull($this->getPendingSession());
+    }
+
+    #[Test]
     public function userWithoutAddressConfirmsTheFirstAddressWithCodeSentToIt(): void
     {
         $this->logIn(self::NO_ADDRESS);
