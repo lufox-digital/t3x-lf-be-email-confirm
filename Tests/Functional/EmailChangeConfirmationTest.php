@@ -101,6 +101,17 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function administratorInSwitchUserModeStoresTheAddressDirectly(): void
+    {
+        $this->logIn(self::EDITOR);
+        $GLOBALS['BE_USER']->setAndSaveSessionData('backuserid', 1);
+        $this->submitSetupModule('new@example.com');
+
+        self::assertSame(0, $this->countSentMails());
+        self::assertSame('new@example.com', $this->getStoredEmailAddress(self::EDITOR));
+    }
+
+    #[Test]
     public function storedAddressWithSurroundingSpacesStartsNoChange(): void
     {
         $this->get(ConnectionPool::class)->getConnectionForTable('be_users')

@@ -43,6 +43,11 @@ final readonly class SetupModuleEmailChangeHook
             return;
         }
 
+        // An administrator in switch-user mode can change the address in the user record anyway
+        if ($backendUser->getOriginalUserIdWhenInSwitchUserMode() !== null) {
+            return;
+        }
+
         $submitted                       = $params['be_user_data']['email'];
         $storedValue                     = $backendUser->user['email'] ?? null;
         $params['be_user_data']['email'] = $storedValue;

@@ -61,7 +61,9 @@ Two switches stop backend users from changing their own email address in
   ```
 
 Administrators still change the address of any user in the backend user record
-(List module, record editing). The extension does not change that path.
+(List module, record editing). The extension does not change that path. An
+administrator who switched to another user changes the address in the user
+settings directly, without a code.
 
 ## Development
 
