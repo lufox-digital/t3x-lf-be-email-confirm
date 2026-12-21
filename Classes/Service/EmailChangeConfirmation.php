@@ -259,7 +259,7 @@ final readonly class EmailChangeConfirmation
 
     private function isLockedByFailures(string $userKey): bool
     {
-        return $this->failureRateLimiterFactory->create($userKey)->consume(0)->getRemainingTokens() === 0;
+        return $this->failureRateLimiterFactory->create($userKey)->consume(0)->getRemainingTokens() <= 0;
     }
 
     private function createHmac(BackendUserAuthentication $backendUser, string $newEmailAddress, string $code): string
