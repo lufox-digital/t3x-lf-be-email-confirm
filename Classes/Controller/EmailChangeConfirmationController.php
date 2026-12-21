@@ -96,7 +96,7 @@ final readonly class EmailChangeConfirmationController
         $moduleTemplate->setTitle($this->messages->translate('confirm.title'));
         $moduleTemplate->assignMultiple([
             'pendingEmailAddress' => $pendingEmailAddress,
-            'currentEmailAddress' => $this->emailChangeConfirmation->getCurrentEmailAddress($backendUser),
+            'currentEmailAddress' => trim($this->emailChangeConfirmation->getCurrentEmailAddress($backendUser)),
             'formToken'           => $formProtection->generateToken(self::FORM_NAME, self::FORM_ACTION),
             'actionUri'           => (string) $this->uriBuilder->buildUriFromRoute(self::ROUTE),
             'userSettingsUri'     => (string) $this->uriBuilder->buildUriFromRoute('user_setup'),

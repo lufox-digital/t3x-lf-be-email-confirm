@@ -333,9 +333,12 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $this->get(ConnectionPool::class)->getConnectionForTable('be_users')
             ->update('be_users', ['email' => ' '], ['uid' => self::EDITOR]);
         $this->logIn(self::EDITOR);
-        $this->submitSetupModule('new@example.com');
+        $html = $this->submitSetupModule('new@example.com');
 
         self::assertMatchesRegularExpression('/^To: new@example\.com\r?$/m', $this->getSentMail());
+        self::assertStringContainsString('A confirmation code was sent to the new email address', $html);
+        $confirmationPage = (string) $this->submitConfirmation([])->getBody();
+        self::assertStringContainsString('Enter it to store this email address', $confirmationPage);
     }
 
     #[Test]

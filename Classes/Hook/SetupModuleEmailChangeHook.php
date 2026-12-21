@@ -80,7 +80,7 @@ final readonly class SetupModuleEmailChangeHook
         $outcome = $this->emailChangeConfirmation->request($request, $backendUser, $newEmailAddress);
 
         $this->messages->add(
-            'change.' . $outcome->value . ($stored === '' && $outcome === RequestOutcome::Requested ? '.firstAddress' : ''),
+            'change.' . $outcome->value . (trim($stored) === '' && $outcome === RequestOutcome::Requested ? '.firstAddress' : ''),
             $outcome === RequestOutcome::Requested ? ContextualFeedbackSeverity::INFO : ContextualFeedbackSeverity::ERROR,
         );
     }
