@@ -100,7 +100,7 @@ final readonly class EmailChangeConfirmation
 
         try {
             $email = $this->createEmail($request)
-                ->to(new Address($recipient, $this->getUserField($backendUser, 'realName')))
+                ->to(new Address($recipient, $recipient === $newEmailAddress ? '' : $this->getUserField($backendUser, 'realName')))
                 ->assign('code', $code)
                 ->assign('newEmailAddress', $newEmailAddress)
                 ->assign('firstAddress', $recipient === $newEmailAddress)

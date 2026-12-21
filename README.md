@@ -39,8 +39,9 @@ Limits:
 
 - A code expires after 15 minutes.
 - Five wrong codes end the pending change.
-- Per backend user and independent of the session: at most 3 code requests per
-  hour and at most 5 code entries per hour. When the request limit is reached,
+- Per backend user and independent of the session: about 3 code requests per
+  hour and about 5 code entries per hour. The limits use a sliding window, so
+  a few more requests can pass at the boundary of two windows. When the request limit is reached,
   no mail goes out, an earlier pending change stays valid and the user is asked
   to try again in one hour. When the entry limit is reached, the pending change
   ends.

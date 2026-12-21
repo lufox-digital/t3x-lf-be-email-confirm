@@ -61,7 +61,7 @@
         <source>Too many confirmation codes were entered wrong. Your email address was not changed. Try again in one hour, or ask an administrator.</source>
       </trans-unit>
       <trans-unit id="confirm.nothingPending">
-        <source>No change of your email address waits for confirmation.</source>
+        <source>No change of your email address waits for confirmation. A code is valid for 15 minutes.</source>
       </trans-unit>
       <trans-unit id="confirm.invalidForm">
         <source>The form expired. Enter the code again.</source>

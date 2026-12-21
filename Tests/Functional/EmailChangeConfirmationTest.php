@@ -280,6 +280,9 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     #[Test]
     public function userWithoutAddressConfirmsTheFirstAddressWithCodeSentToIt(): void
     {
+        $this->getConnectionPool()
+            ->getConnectionForTable('be_users')
+            ->update('be_users', ['realName' => 'Jane Doe'], ['uid' => self::NO_ADDRESS]);
         $this->logIn(self::NO_ADDRESS);
         $html = $this->submitSetupModule('new@example.com');
 
