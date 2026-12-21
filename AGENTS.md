@@ -19,12 +19,14 @@ address when there is none). Administrators can forbid the change (extension con
 | TYPO3 | ^13.4 \|\| ^14.3 |
 | PHP | ^8.2 |
 
-The extension key appears in `EmailChangeConfirmation::EXTENSION_KEY`, `composer.json`,
-the `LLL:EXT:` paths and `ext_localconf.php`. A rename touches all of them.
+A rename of the extension key touches every hit of
+`grep -rn nr_be_email_confirm --exclude-dir=.Build .`, the backend route name and the tests
+included.
 
 ## Global rules
 
-- Call reusable workflows of lufox-digital/netresearch at `@main`, never pinned.
+- Call reusable workflows of the lufox-digital and netresearch organisations (here
+  `lufox-digital/typo3-ci-workflows`) at `@main`, never pinned.
 - Conventional Commits; commit with `git commit -S --signoff`.
 - `declare(strict_types=1)` in all PHP files except `ext_emconf.php`.
 - PHPStan level 10, php-cs-fixer with the shared config of `netresearch/typo3-ci-workflows`.
@@ -45,8 +47,19 @@ Tests/Functional/                               -> functional suite (sqlite loca
 
 ## Commands
 
-Run each in a TYPO3 version specific install (`composer require typo3/cms-core:^13.4
-typo3/cms-backend:^13.4 typo3/cms-fluid:^13.4 typo3/cms-setup:^13.4`, same with `^14.3`):
+Install one TYPO3 line in the repository, run the commands of the table, then restore
+`composer.json`, because the install rewrites its tracked constraints:
+
+```bash
+composer require --no-update typo3/cms-core:^14.3 typo3/cms-backend:^14.3 typo3/cms-fluid:^14.3 typo3/cms-setup:^14.3
+composer update -W
+# run the commands of the table
+git restore composer.json
+```
+
+For TYPO3 13.4 write `^13.4` instead of `^14.3`. To switch an existing install to the other
+line, first delete it with `rm -rf .Build composer.lock`: an update across the two lines fails
+in the class-alias-loader plugin. Never commit the changed constraints.
 
 | Task | Command |
 |------|---------|
