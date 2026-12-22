@@ -7,16 +7,37 @@
 <f:section name="Content">
     <h1><f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.title" /></h1>
     <p>
-        <f:if condition="{currentEmailAddress}">
+        <f:if condition="{twoCodes}">
             <f:then><f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.text" arguments="{0: pendingEmailAddress}" /></f:then>
             <f:else><f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.text.firstAddress" arguments="{0: pendingEmailAddress}" /></f:else>
         </f:if>
     </p>
     <form action="{actionUri}" method="post" id="nr-be-email-confirm-form">
         <input type="hidden" name="formToken" value="{formToken}" />
+        <f:if condition="{twoCodes}">
+            <div class="form-group">
+                <label class="form-label" for="nr-be-email-confirm-current-code">
+                    <f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.code.current" />
+                </label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="nr-be-email-confirm-current-code"
+                    name="currentCode"
+                    inputmode="numeric"
+                    maxlength="6"
+                    autocomplete="off"
+                    required
+                    autofocus
+                />
+            </div>
+        </f:if>
         <div class="form-group">
             <label class="form-label" for="nr-be-email-confirm-code">
-                <f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.code" />
+                <f:if condition="{twoCodes}">
+                    <f:then><f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.code.new" /></f:then>
+                    <f:else><f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.code" /></f:else>
+                </f:if>
             </label>
             <input
                 type="text"
@@ -27,7 +48,7 @@
                 maxlength="6"
                 autocomplete="one-time-code"
                 required
-                autofocus
+                {f:if(condition: twoCodes, else: 'autofocus')}
             />
         </div>
         <div class="form-group">

@@ -7,7 +7,7 @@
         <source>Email address</source>
       </trans-unit>
       <trans-unit id="change.requested">
-        <source>A confirmation code was sent to your current email address. Your email address changes after you enter the code on the confirmation page. Open it with the button &quot;Confirm new email address&quot; in the module header. Until then, your current email address stays in use.</source>
+        <source>Confirmation codes were sent to your current and to the new email address. Your email address changes after you enter both codes on the confirmation page. Open it with the button &quot;Confirm new email address&quot; in the module header. Until then, your current email address stays in use.</source>
       </trans-unit>
       <trans-unit id="change.requested.firstAddress">
         <source>A confirmation code was sent to the new email address. The address is stored after you enter the code on the confirmation page. Open it with the button &quot;Confirm new email address&quot; in the module header.</source>
@@ -16,7 +16,7 @@
         <source>Too many confirmation codes were requested or entered wrong. Your email address was not changed. Try again in one hour, or ask an administrator.</source>
       </trans-unit>
       <trans-unit id="change.mailFailed">
-        <source>The confirmation code could not be sent. Your email address was not changed. Ask an administrator for help.</source>
+        <source>The confirmation email could not be sent. Your email address was not changed. Ask an administrator for help.</source>
       </trans-unit>
       <trans-unit id="change.disallowed">
         <source>You cannot change your email address yourself. Ask an administrator to change it.</source>
@@ -31,13 +31,19 @@
         <source>Confirm your new email address</source>
       </trans-unit>
       <trans-unit id="confirm.text">
-        <source>A confirmation code was sent to your current email address. Enter it to change your email address to &quot;%s&quot;.</source>
+        <source>Confirmation codes were sent to your current and to the new email address. Enter both to change your email address to &quot;%s&quot;.</source>
       </trans-unit>
       <trans-unit id="confirm.text.firstAddress">
         <source>A confirmation code was sent to &quot;%s&quot;. Enter it to store this email address.</source>
       </trans-unit>
       <trans-unit id="confirm.code">
         <source>Confirmation code</source>
+      </trans-unit>
+      <trans-unit id="confirm.code.current">
+        <source>Code from your current email address</source>
+      </trans-unit>
+      <trans-unit id="confirm.code.new">
+        <source>Code from the new email address</source>
       </trans-unit>
       <trans-unit id="confirm.submit">
         <source>Confirm</source>
@@ -52,10 +58,13 @@
         <source>The change of your email address was cancelled.</source>
       </trans-unit>
       <trans-unit id="confirm.wrongCode">
-        <source>The confirmation code is wrong. Your email address was not changed.</source>
+        <source>A confirmation code is wrong. Your email address was not changed.</source>
+      </trans-unit>
+      <trans-unit id="confirm.codeMissing">
+        <source>Enter the code from each email. Your email address was not changed.</source>
       </trans-unit>
       <trans-unit id="confirm.ended">
-        <source>The change of your email address ended: the code expired or was entered wrong too often. Your email address was not changed.</source>
+        <source>The change of your email address ended. Your email address was not changed.</source>
       </trans-unit>
       <trans-unit id="confirm.rateLimited">
         <source>Too many confirmation codes were entered wrong. Your email address was not changed. Try again in one hour, or ask an administrator.</source>
@@ -64,7 +73,7 @@
         <source>No change of your email address waits for confirmation. A code is valid for 15 minutes.</source>
       </trans-unit>
       <trans-unit id="confirm.invalidForm">
-        <source>The form expired. Enter the code again.</source>
+        <source>The form expired. Enter the code from each email again.</source>
       </trans-unit>
     </body>
   </file>

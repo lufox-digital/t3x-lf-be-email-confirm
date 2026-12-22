@@ -9,9 +9,14 @@ declare(strict_types=1);
 
 namespace Netresearch\NrBeEmailConfirm\Tests\Functional;
 
+use Netresearch\NrBeEmailConfirm\Controller\EmailChangeConfirmationController;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
+use TYPO3\CMS\Backend\Middleware\SudoModeInterceptor;
 use TYPO3\CMS\Backend\Routing\Router;
+use TYPO3\CMS\Backend\Security\SudoMode\Access\AccessFactory;
+use TYPO3\CMS\Backend\Security\SudoMode\Access\AccessStorage;
+use TYPO3\CMS\Backend\Security\SudoMode\Exception\VerificationRequiredException;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Core\Environment;
@@ -76,11 +81,15 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $html = $this->submitSetupModule('new@example.com');
 
         self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
-        self::assertSame(1, $this->countSentMails());
-        $mail = $this->getSentMail();
-        self::assertMatchesRegularExpression('/^To: old@example\.com\r?$/m', $mail);
-        self::assertDoesNotMatchRegularExpression('/^To: .*new@example\.com/m', $mail);
-        self::assertStringContainsString('A confirmation code was sent to your current email address', $html);
+        self::assertSame(2, $this->countSentMails());
+        $currentAddressMail = quoted_printable_decode($this->getMailTo('old@example.com'));
+        $newAddressMail     = quoted_printable_decode($this->getMailTo('new@example.com'));
+        self::assertStringContainsString('together with the code that was sent to the new address', $currentAddressMail);
+        self::assertStringContainsString('Change your password', $currentAddressMail);
+        self::assertStringContainsString('If you do not know this account, ignore this email', $newAddressMail);
+        self::assertMatchesRegularExpression('/^To: new@example\.com\r?$/m', $newAddressMail);
+        self::assertNotSame($this->getCodes()['currentCode'], $this->getCodes()['code']);
+        self::assertStringContainsString('Confirmation codes were sent to your current and to the new email address', $html);
         self::assertStringContainsString('user/email-change/confirm', $html);
     }
 
@@ -89,7 +98,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     {
         $this->logIn(self::EDITOR);
         $this->submitSetupModule('new@example.com');
-        $response = $this->submitConfirmation(['code' => $this->getSentCode()]);
+        $response = $this->submitConfirmation($this->getCodes());
 
         self::assertSame(303, $response->getStatusCode());
         self::assertStringContainsString('module/user/setup', $response->getHeaderLine('Location'));
@@ -97,7 +106,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertSame('other@example.com', $this->getStoredEmailAddress(self::OTHER));
         self::assertSame('admin@example.com', $this->getStoredEmailAddress(1));
         self::assertNull($this->getPendingSession());
-        self::assertSame(1, $this->countSentMails());
+        self::assertSame(2, $this->countSentMails());
     }
 
     #[Test]
@@ -127,11 +136,11 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     {
         $this->logIn(self::EDITOR);
         $this->submitSetupModule('new@example.com');
-        $code = $this->getSentCode();
+        $codes = $this->getCodes();
         $this->get(ConnectionPool::class)->getConnectionForTable('be_users')
             ->update('be_users', ['email' => 'admin-set@example.com'], ['uid' => self::EDITOR]);
         $this->reloadBackendUser();
-        $this->submitConfirmation(['code' => $code]);
+        $this->submitConfirmation($codes);
 
         self::assertSame('admin-set@example.com', $this->getStoredEmailAddress(self::EDITOR));
         self::assertNull($this->get(\Netresearch\NrBeEmailConfirm\Service\EmailChangeConfirmation::class)->getPendingEmailAddress($GLOBALS['BE_USER']));
@@ -142,11 +151,15 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     {
         $this->logIn(self::EDITOR);
         $this->submitSetupModule('new@example.com');
-        $response = $this->submitConfirmation(['code' => $this->getWrongCode()]);
+        $response = $this->submitConfirmation($this->getWrongCodes());
 
         $html = (string) $response->getBody();
         self::assertSame(200, $response->getStatusCode());
-        self::assertStringContainsString('The confirmation code is wrong', $html);
+        self::assertStringContainsString('A confirmation code is wrong', $html);
+        self::assertStringContainsString('name="currentCode"', $html);
+        // The field for the current address comes first, so it gets the focus
+        self::assertSame(1, substr_count($html, 'autofocus'));
+        self::assertMatchesRegularExpression('/name="currentCode"[^>]*autofocus/', $html);
         self::assertStringContainsString('new@example.com', $html);
         self::assertStringContainsString('maxlength="6"', $html);
         self::assertStringNotContainsString('pattern=', $html);
@@ -158,17 +171,202 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function wrongCodeOfCurrentAddressDoesNotStoreTheNewAddress(): void
+    {
+        $this->logIn(self::EDITOR);
+        $this->submitSetupModule('new@example.com');
+        $codes                = $this->getCodes();
+        $codes['currentCode'] = $this->getWrongCodes()['currentCode'];
+        $html                 = (string) $this->submitConfirmation($codes)->getBody();
+
+        self::assertStringContainsString('A confirmation code is wrong', $html);
+        self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
+        self::assertSame(1, $this->getPendingSession()['attempts'] ?? null);
+    }
+
+    #[Test]
+    public function wrongCodeOfNewAddressDoesNotStoreTheNewAddress(): void
+    {
+        $this->logIn(self::EDITOR);
+        $this->submitSetupModule('new@example.com');
+        $codes         = $this->getCodes();
+        $codes['code'] = $this->getWrongCodes()['code'];
+        $this->submitConfirmation($codes);
+
+        self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
+        self::assertSame(1, $this->getPendingSession()['attempts'] ?? null);
+    }
+
+    #[Test]
+    public function swappedCodesDoNotStoreTheNewAddress(): void
+    {
+        $this->logIn(self::EDITOR);
+        $this->submitSetupModule('new@example.com');
+        $codes = $this->getCodes();
+        $this->submitConfirmation(['currentCode' => $codes['code'], 'code' => $codes['currentCode']]);
+
+        self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
+    }
+
+    #[Test]
+    public function oneOfTwoCodesAsksForTheOtherCode(): void
+    {
+        $this->logIn(self::EDITOR);
+        $this->submitSetupModule('new@example.com');
+        $codes = $this->getCodes();
+        $html  = (string) $this->submitConfirmation(['code' => $codes['code']])->getBody();
+
+        self::assertStringContainsString('Enter the code from each email', $html);
+        self::assertSame(0, $this->getPendingSession()['attempts'] ?? null);
+
+        $this->submitConfirmation($codes);
+
+        self::assertSame('new@example.com', $this->getStoredEmailAddress(self::EDITOR));
+    }
+
+    #[Test]
+    public function passwordIsRequiredBeforeCodesAreSent(): void
+    {
+        $this->logIn(self::EDITOR);
+        $this->get(SudoModeInterceptor::class)->currentRequest = $this->createRequest('user_setup', 'POST');
+
+        try {
+            $this->submitSetupModule('new@example.com');
+            self::fail('The password was not required');
+        } catch (VerificationRequiredException) {
+        } finally {
+            $this->get(SudoModeInterceptor::class)->currentRequest = null;
+        }
+
+        self::assertSame(0, $this->countSentMails());
+        self::assertNull($this->getPendingSession());
+        self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
+    }
+
+    #[Test]
+    public function recentPasswordEntrySendsTheCodesWithoutAskingAgain(): void
+    {
+        $this->logIn(self::EDITOR);
+        $accessFactory = $this->get(AccessFactory::class);
+        $subject       = $accessFactory->buildTableAccessSubject('be_users', 'email', (string) self::EDITOR, ['group' => 'be.userManagement']);
+        $this->get(AccessStorage::class)->addGrant($accessFactory->buildGrantForSubject($subject));
+        $this->get(SudoModeInterceptor::class)->currentRequest = $this->createRequest('user_setup', 'POST');
+
+        try {
+            $this->submitSetupModule('new@example.com');
+        } finally {
+            $this->get(SudoModeInterceptor::class)->currentRequest = null;
+        }
+
+        self::assertSame(2, $this->countSentMails());
+    }
+
+    #[Test]
+    public function oneDialogCoversEmailAndPasswordWithoutEarlierEntry(): void
+    {
+        $this->logIn(self::EDITOR);
+        $oldPasswordHash = $this->getStoredUserField(self::EDITOR, 'password');
+        $claim           = null;
+
+        $this->get(SudoModeInterceptor::class)->currentRequest = $this->createRequest('user_setup', 'POST');
+
+        try {
+            $this->submitSetupModule('new@example.com', 'Th1s!sA-New-Passw0rd');
+            self::fail('The password was not required');
+        } catch (VerificationRequiredException $exception) {
+            $claim = $exception->getClaim();
+        } finally {
+            $this->get(SudoModeInterceptor::class)->currentRequest = null;
+        }
+
+        self::assertCount(2, $claim->subjects);
+        self::assertSame(0, $this->countSentMails());
+
+        // The password dialog grants every subject of the claim and sends the request again
+        $accessFactory = $this->get(AccessFactory::class);
+        foreach ($claim->subjects as $subject) {
+            $this->get(AccessStorage::class)->addGrant($accessFactory->buildGrantForSubject($subject));
+        }
+        $this->get(SudoModeInterceptor::class)->currentRequest = $this->createRequest('user_setup', 'POST');
+
+        try {
+            $this->submitSetupModule('new@example.com', 'Th1s!sA-New-Passw0rd');
+        } finally {
+            $this->get(SudoModeInterceptor::class)->currentRequest = null;
+        }
+
+        self::assertSame(2, $this->countSentMails());
+        self::assertNotSame($oldPasswordHash, $this->getStoredUserField(self::EDITOR, 'password'));
+    }
+
+    #[Test]
+    public function oneStepUpCoversEmailAndPasswordSavedTogether(): void
+    {
+        $this->logIn(self::EDITOR);
+        $accessFactory = $this->get(AccessFactory::class);
+        $subject       = $accessFactory->buildTableAccessSubject('be_users', 'email', (string) self::EDITOR, ['group' => 'be.userManagement']);
+        $this->get(AccessStorage::class)->addGrant($accessFactory->buildGrantForSubject($subject));
+        $this->get(SudoModeInterceptor::class)->currentRequest = $this->createRequest('user_setup', 'POST');
+
+        try {
+            $this->submitSetupModule('new@example.com', 'Th1s!sA-New-Passw0rd');
+            self::fail('The password was not required');
+        } catch (VerificationRequiredException) {
+        } finally {
+            $this->get(SudoModeInterceptor::class)->currentRequest = null;
+        }
+
+        // No codes go out before the one password dialog, so the repeated request sends them once
+        self::assertSame(0, $this->countSentMails());
+    }
+
+    #[Test]
+    public function passwordIsRequiredBeforeCodesAreUsed(): void
+    {
+        $this->logIn(self::EDITOR);
+        $this->submitSetupModule('new@example.com');
+        $codes = $this->getCodes();
+
+        $this->get(SudoModeInterceptor::class)->currentRequest = $this->createRequest(EmailChangeConfirmationController::ROUTE, 'POST');
+
+        try {
+            $this->submitConfirmation($codes);
+            self::fail('The password was not required');
+        } catch (VerificationRequiredException) {
+        } finally {
+            $this->get(SudoModeInterceptor::class)->currentRequest = null;
+        }
+
+        self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
+        self::assertSame(0, $this->getPendingSession()['attempts'] ?? null);
+
+        // The password dialog stores a grant and sends the request again; the same codes then confirm the change
+        $accessFactory = $this->get(AccessFactory::class);
+        $subject       = $accessFactory->buildTableAccessSubject('be_users', 'email', (string) self::EDITOR, ['group' => 'be.userManagement']);
+        $this->get(AccessStorage::class)->addGrant($accessFactory->buildGrantForSubject($subject));
+        $this->get(SudoModeInterceptor::class)->currentRequest = $this->createRequest(EmailChangeConfirmationController::ROUTE, 'POST');
+
+        try {
+            $this->submitConfirmation($codes);
+        } finally {
+            $this->get(SudoModeInterceptor::class)->currentRequest = null;
+        }
+
+        self::assertSame('new@example.com', $this->getStoredEmailAddress(self::EDITOR));
+    }
+
+    #[Test]
     public function fiveWrongCodesEndThePendingChange(): void
     {
         $this->logIn(self::EDITOR);
         $this->submitSetupModule('new@example.com');
 
         for ($attempt = 0; $attempt < 5; ++$attempt) {
-            $this->submitConfirmation(['code' => $this->getWrongCode()]);
+            $this->submitConfirmation($this->getWrongCodes());
         }
 
         $this->get(CacheManager::class)->getCache('ratelimiter')->flush();
-        $this->submitConfirmation(['code' => $this->getSentCode()]);
+        $this->submitConfirmation($this->getCodes());
 
         self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
         self::assertNull($this->getPendingSession());
@@ -181,12 +379,12 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $this->submitSetupModule('new@example.com');
 
         for ($attempt = 0; $attempt < 5; ++$attempt) {
-            $this->submitConfirmation(['code' => $this->getWrongCode()]);
+            $this->submitConfirmation($this->getWrongCodes());
         }
 
         $html = $this->submitSetupModule('other-new@example.com');
 
-        self::assertSame(1, $this->countSentMails());
+        self::assertSame(2, $this->countSentMails());
         self::assertNull($this->getPendingSession());
         self::assertStringContainsString('Try again in one hour', $html);
     }
@@ -198,20 +396,20 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $this->submitSetupModule('first@example.com');
 
         for ($attempt = 0; $attempt < 3; ++$attempt) {
-            $this->submitConfirmation(['code' => $this->getWrongCode()]);
+            $this->submitConfirmation($this->getWrongCodes());
         }
 
         $this->submitSetupModule('second@example.com');
 
         for ($attempt = 0; $attempt < 2; ++$attempt) {
-            $this->submitConfirmation(['code' => $this->getWrongCode()]);
+            $this->submitConfirmation($this->getWrongCodes());
         }
 
         self::assertNull($this->getPendingSession());
 
-        $response = $this->submitConfirmation(['code' => $this->getSentCode()]);
+        $response = $this->submitConfirmation($this->getCodes());
 
-        self::assertSame(2, $this->countSentMails());
+        self::assertSame(4, $this->countSentMails());
         self::assertSame(303, $response->getStatusCode());
         self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
         self::assertNull($this->getPendingSession());
@@ -227,11 +425,11 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
             $this->submitSetupModule($address);
         }
 
-        self::assertSame(3, $this->countSentMails());
+        self::assertSame(6, $this->countSentMails());
 
         $html = $this->submitSetupModule('d@example.com');
 
-        self::assertSame(3, $this->countSentMails());
+        self::assertSame(6, $this->countSentMails());
         self::assertSame('c@example.com', $this->getPendingSession()['email'] ?? null);
         self::assertStringContainsString('Try again in one hour', $html);
     }
@@ -241,13 +439,13 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     {
         $this->logIn(self::EDITOR);
         $this->submitSetupModule('new@example.com');
-        $code     = $this->getSentCode();
+        $codes    = $this->getCodes();
         $response = $this->submitConfirmation(['cancel' => '1']);
 
         self::assertSame(303, $response->getStatusCode());
         self::assertNull($this->getPendingSession());
 
-        $this->submitConfirmation(['code' => $code]);
+        $this->submitConfirmation($codes);
 
         self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
     }
@@ -271,7 +469,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $this->logIn(self::EDITOR);
         $this->submitSetupModule('new@example.com');
         $this->setConfigurationValue('EXTENSIONS', 'nr_be_email_confirm', ['disallowEmailChange' => '1']);
-        $this->submitConfirmation(['code' => $this->getSentCode()]);
+        $this->submitConfirmation($this->getCodes());
 
         self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
         self::assertNull($this->getPendingSession());
@@ -295,7 +493,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertStringNotContainsString('Change your password', $mailText);
         self::assertStringNotContainsString('backend user noaddress', $mailText);
 
-        $this->submitConfirmation(['code' => $this->getSentCode()]);
+        $this->submitConfirmation($this->getCodes());
 
         self::assertSame('new@example.com', $this->getStoredEmailAddress(self::NO_ADDRESS));
     }
@@ -305,13 +503,13 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     {
         $this->logIn(self::EDITOR);
         $this->submitSetupModule('new@example.com');
-        $response = $this->submitConfirmation(['code' => $this->getSentCode()]);
+        $response = $this->submitConfirmation($this->getCodes());
         self::assertSame(303, $response->getStatusCode());
         $html = $this->submitSetupModule('new@example.com');
 
         self::assertSame('new@example.com', $this->getStoredEmailAddress(self::EDITOR));
         self::assertNull($this->getPendingSession());
-        self::assertSame(1, $this->countSentMails());
+        self::assertSame(2, $this->countSentMails());
         self::assertStringNotContainsString('user/email-change/confirm', $html);
     }
 
@@ -327,7 +525,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertSame('old@invalid@example.com', $this->getStoredEmailAddress(self::EDITOR));
         self::assertNull($this->getPendingSession());
         self::assertSame(0, $this->countSentMails());
-        self::assertStringContainsString('The confirmation code could not be sent', $html);
+        self::assertStringContainsString('The confirmation email could not be sent', $html);
     }
 
     #[Test]
@@ -342,6 +540,8 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertStringContainsString('A confirmation code was sent to the new email address', $html);
         $confirmationPage = (string) $this->submitConfirmation([])->getBody();
         self::assertStringContainsString('Enter it to store this email address', $confirmationPage);
+        self::assertStringNotContainsString('name="currentCode"', $confirmationPage);
+        self::assertMatchesRegularExpression('/name="code"[^>]*autofocus/', $confirmationPage);
     }
 
     #[Test]
@@ -351,9 +551,9 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $this->submitSetupModule('first@example.com');
         $this->submitSetupModule('second@example.com');
         $this->submitSetupModule('third@example.com');
-        $code = $this->getSentCode();
+        $codes = $this->getCodes();
         $this->submitSetupModule('fourth@example.com');
-        $this->submitConfirmation(['code' => $code]);
+        $this->submitConfirmation($codes);
 
         self::assertSame('third@example.com', $this->getStoredEmailAddress(self::EDITOR));
     }
@@ -363,7 +563,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     {
         $this->logIn(self::EDITOR);
         $this->submitSetupModule('new@example.com');
-        $code = $this->getSentCode();
+        $codes = $this->getCodes();
         self::assertNotNull($this->getPendingSession());
         $this->getConnectionPool()
             ->getConnectionForTable('be_users')
@@ -372,7 +572,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $this->submitSetupModule('second@example.com');
 
         self::assertNull($this->getPendingSession());
-        $this->submitConfirmation(['code' => $code]);
+        $this->submitConfirmation($codes);
         self::assertSame('old@invalid@example.com', $this->getStoredEmailAddress(self::EDITOR));
     }
 
@@ -393,7 +593,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     {
         $this->logIn(self::EDITOR);
         $this->submitSetupModule('new@example.com');
-        $response = $this->submitConfirmation(['code' => $this->getSentCode()], 'invalid-token');
+        $response = $this->submitConfirmation($this->getCodes(), 'invalid-token');
 
         self::assertSame(200, $response->getStatusCode());
         self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
@@ -409,7 +609,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertIsArray($pending);
         $pending['expires'] = time() - 1;
         $this->getBackendUser()->setAndSaveSessionData('tx_nrbeemailconfirm.pending', $pending);
-        $this->submitConfirmation(['code' => $this->getSentCode()]);
+        $this->submitConfirmation($this->getCodes());
 
         self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
         self::assertNull($this->getPendingSession());
@@ -467,7 +667,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $GLOBALS['LANG']   = $this->get(LanguageServiceFactory::class)->createFromUserPreferences($this->backendUser);
     }
 
-    private function submitSetupModule(string $emailAddress): string
+    private function submitSetupModule(string $emailAddress, string $newPassword = ''): string
     {
         $request   = $this->createRequest('user_setup', 'POST');
         $formToken = $this->get(FormProtectionFactory::class)
@@ -481,12 +681,20 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
                 'setValuesToDefault' => '0',
                 'be_users'           => ['email' => $emailAddress, 'lang' => $this->getUserField('lang')],
             ];
+
+            if ($newPassword !== '') {
+                $data['be_users'] += ['password' => $newPassword, 'password2' => $newPassword];
+            }
             $controllerClass = 'TYPO3\\CMS\\Setup\\Controller\\SetupModuleController';
         } else {
             $data = [
                 'save'              => '1',
                 'be_users_settings' => [$uid => ['be_users__email' => $emailAddress, 'user_settings__titleLen' => '50']],
             ];
+
+            if ($newPassword !== '') {
+                $data['be_users_settings'][$uid] += ['be_users__password' => $newPassword, 'user_settings__password2' => $newPassword];
+            }
             $controllerClass = 'TYPO3\\CMS\\Backend\\Controller\\SetupModuleController';
         }
 
@@ -513,7 +721,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
             ->generateToken('nrBeEmailConfirm', 'confirm');
         $request                  = $request->withParsedBody(['formToken' => $formToken] + $body);
         $GLOBALS['TYPO3_REQUEST'] = $request;
-        $controller               = $this->get(\Netresearch\NrBeEmailConfirm\Controller\EmailChangeConfirmationController::class);
+        $controller               = $this->get(EmailChangeConfirmationController::class);
         $response                 = $controller->handleRequest($request);
         $this->reloadBackendUser();
 
@@ -570,9 +778,14 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
 
     private function getStoredEmailAddress(int $uid): string
     {
+        return $this->getStoredUserField($uid, 'email');
+    }
+
+    private function getStoredUserField(int $uid, string $field): string
+    {
         $value = $this->getConnectionPool()
             ->getConnectionForTable('be_users')
-            ->select(['email'], 'be_users', ['uid' => $uid])
+            ->select([$field], 'be_users', ['uid' => $uid])
             ->fetchOne();
 
         return is_scalar($value) ? (string) $value : '';
@@ -601,16 +814,74 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         return (string) end($mails);
     }
 
-    private function getSentCode(): string
+    /**
+     * @return list<string>
+     */
+    private function getSentMails(): array
     {
-        $matchCount = preg_match_all('/^(\d{6})\r?$/m', $this->getSentMail(), $matches);
-        self::assertGreaterThan(0, $matchCount, 'No confirmation code found in the sent mail');
+        self::assertFileExists($this->getMailboxFile());
+
+        // Each message in the mailbox file starts with its To header
+        $mails = preg_split('/^(?=To: )/m', (string) file_get_contents($this->getMailboxFile()));
+        self::assertIsArray($mails);
+
+        return array_values(array_filter($mails, static fn (string $mail): bool => str_starts_with($mail, 'To: ')));
+    }
+
+    private function getMailTo(string $emailAddress): string
+    {
+        $found = '';
+
+        foreach ($this->getSentMails() as $mail) {
+            if (preg_match('/^To: .*' . preg_quote($emailAddress, '/') . '/m', $mail) === 1) {
+                $found = $mail;
+            }
+        }
+
+        self::assertNotSame('', $found, 'No mail to ' . $emailAddress);
+
+        return $found;
+    }
+
+    private function getCodeOf(string $mail): string
+    {
+        $matchCount = preg_match_all('/^(\d{6})\r?$/m', $mail, $matches);
+        self::assertGreaterThan(0, $matchCount, 'No confirmation code found in the mail');
 
         return (string) end($matches[1]);
     }
 
-    private function getWrongCode(): string
+    /**
+     * The codes of the last request. Its mail to the new address is the last mail; a mail to the
+     * current address of the same request comes directly before it.
+     *
+     * @return array{currentCode: string, code: string}
+     */
+    private function getCodes(): array
     {
-        return $this->getSentCode() === '000000' ? '111111' : '000000';
+        $mails          = $this->getSentMails();
+        $newAddressMail = (string) end($mails);
+        $previousMail   = quoted_printable_decode((string) ($mails[count($mails) - 2] ?? ''));
+        $currentCode    = str_contains($previousMail, 'together with the code that was sent to the new address')
+            ? $this->getCodeOf($previousMail)
+            : '';
+
+        return ['currentCode' => $currentCode, 'code' => $this->getCodeOf($newAddressMail)];
+    }
+
+    /**
+     * @return array{currentCode: string, code: string}
+     */
+    private function getWrongCodes(): array
+    {
+        $codes = $this->getCodes();
+
+        foreach (['000000', '111111', '222222'] as $wrongCode) {
+            if (!in_array($wrongCode, $codes, true)) {
+                return ['currentCode' => $wrongCode, 'code' => $wrongCode];
+            }
+        }
+
+        self::fail('No wrong code left');
     }
 }

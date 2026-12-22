@@ -11,6 +11,7 @@ namespace Netresearch\NrBeEmailConfirm\Controller;
 
 use Netresearch\NrBeEmailConfirm\Service\ConfirmationOutcome;
 use Netresearch\NrBeEmailConfirm\Service\EmailChangeConfirmation;
+use Netresearch\NrBeEmailConfirm\Service\StepUpAuthentication;
 use Netresearch\NrBeEmailConfirm\Utility\Messages;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -38,6 +39,7 @@ final readonly class EmailChangeConfirmationController
         private FormProtectionFactory $formProtectionFactory,
         private UriBuilder $uriBuilder,
         private Messages $messages,
+        private StepUpAuthentication $stepUpAuthentication,
     ) {}
 
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
@@ -74,9 +76,13 @@ final readonly class EmailChangeConfirmationController
                 $this->messages->add('change.disallowed', ContextualFeedbackSeverity::ERROR, true);
 
                 return $this->redirectToUserSettings();
+            } elseif ($this->emailChangeConfirmation->needsTwoCodes($backendUser)
+                && ($this->getCode($body, 'currentCode') === '' || $this->getCode($body, 'code') === '')
+            ) {
+                $this->messages->add('confirm.codeMissing', ContextualFeedbackSeverity::ERROR);
             } else {
-                $code    = $body['code'] ?? '';
-                $outcome = $this->emailChangeConfirmation->confirm($backendUser, is_string($code) ? $code : '');
+                $this->stepUpAuthentication->requireForEmailChange($backendUser);
+                $outcome = $this->emailChangeConfirmation->confirm($backendUser, $this->getCode($body, 'currentCode'), $this->getCode($body, 'code'));
 
                 if ($outcome !== ConfirmationOutcome::WrongCode) {
                     $this->messages->add(
@@ -96,13 +102,23 @@ final readonly class EmailChangeConfirmationController
         $moduleTemplate->setTitle($this->messages->translate('confirm.title'));
         $moduleTemplate->assignMultiple([
             'pendingEmailAddress' => $pendingEmailAddress,
-            'currentEmailAddress' => trim($this->emailChangeConfirmation->getCurrentEmailAddress($backendUser)),
+            'twoCodes'            => $this->emailChangeConfirmation->needsTwoCodes($backendUser),
             'formToken'           => $formProtection->generateToken(self::FORM_NAME, self::FORM_ACTION),
             'actionUri'           => (string) $this->uriBuilder->buildUriFromRoute(self::ROUTE),
             'userSettingsUri'     => (string) $this->uriBuilder->buildUriFromRoute('user_setup'),
         ]);
 
         return $moduleTemplate->renderResponse('EmailChangeConfirmation/Confirm');
+    }
+
+    /**
+     * @param array<mixed> $body
+     */
+    private function getCode(array $body, string $field): string
+    {
+        $code = $body[$field] ?? '';
+
+        return is_string($code) ? trim($code) : '';
     }
 
     private function redirectToUserSettings(): ResponseInterface

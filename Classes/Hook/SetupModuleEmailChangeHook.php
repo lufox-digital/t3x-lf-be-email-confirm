@@ -11,6 +11,7 @@ namespace Netresearch\NrBeEmailConfirm\Hook;
 
 use Netresearch\NrBeEmailConfirm\Service\EmailChangeConfirmation;
 use Netresearch\NrBeEmailConfirm\Service\RequestOutcome;
+use Netresearch\NrBeEmailConfirm\Service\StepUpAuthentication;
 use Netresearch\NrBeEmailConfirm\Utility\Messages;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
@@ -26,6 +27,7 @@ final readonly class SetupModuleEmailChangeHook
     public function __construct(
         private EmailChangeConfirmation $emailChangeConfirmation,
         private Messages $messages,
+        private StepUpAuthentication $stepUpAuthentication,
     ) {}
 
     /**
@@ -77,6 +79,11 @@ final readonly class SetupModuleEmailChangeHook
             return;
         }
 
+        $password = $params['be_user_data']['password'] ?? '';
+        $this->stepUpAuthentication->requireForEmailChange(
+            $backendUser,
+            is_string($password) && $password !== '' && $password === ($params['be_user_data']['password2'] ?? null),
+        );
         $outcome = $this->emailChangeConfirmation->request($request, $backendUser, $newEmailAddress);
 
         $this->messages->add(

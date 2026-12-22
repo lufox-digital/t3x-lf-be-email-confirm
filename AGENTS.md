@@ -6,8 +6,9 @@
 ## Project overview
 
 **nr_be_email_confirm** -- TYPO3 extension: a backend user confirms a change of the own
-email address in "User Settings" with a code mailed to the current address (or to the new
-address when there is none). Administrators can forbid the change (extension configuration
+email address in "User Settings" with two codes, one mailed to the current address and one
+to the new address (one code at the new address when there is no address), after the
+TYPO3 password check (step-up). Administrators can forbid the change (extension configuration
 `disallowEmailChange`, User TSconfig `setup.fields.email.disabled = 1`).
 
 | Key | Value |
@@ -16,7 +17,7 @@ address when there is none). Administrators can forbid the change (extension con
 | Composer | `netresearch/nr-be-email-confirm` |
 | Extension key | `nr_be_email_confirm` |
 | Namespace | `Netresearch\NrBeEmailConfirm` |
-| TYPO3 | ^13.4 \|\| ^14.3 |
+| TYPO3 | ^13.4.13 \|\| ^14.3 |
 | PHP | ^8.2 |
 
 A rename of the extension key touches every hit of
@@ -38,7 +39,8 @@ included.
 
 ```
 Classes/Hook/SetupModuleEmailChangeHook.php     -> hook modifyUserDataBeforeSave of the setup module
-Classes/Service/EmailChangeConfirmation.php     -> pending change, code, mail, rate limits, storing
+Classes/Service/EmailChangeConfirmation.php     -> pending change, codes, mails, rate limits, storing
+Classes/Service/StepUpAuthentication.php        -> password check (TYPO3 sudo mode, internal API)
 Classes/Controller/EmailChangeConfirmationController.php -> backend route nr_be_email_confirm
 Classes/EventListener/AddConfirmationButtonToSetupModule.php -> docheader button while pending
 Configuration/Services.yaml                     -> DI, rate limiter factories (3 requests/h, 5 codes/h)

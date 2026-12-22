@@ -1,18 +1,18 @@
 <f:layout name="SystemEmail" />
-<f:section name="Subject"><f:if condition="{firstAddress}"><f:then>Confirm your email address at "{typo3.sitename}"</f:then><f:else>Confirm the change of your email address at "{typo3.sitename}"</f:else></f:if></f:section>
+<f:section name="Subject"><f:if condition="{toNewAddress}"><f:then>Confirm your email address at "{typo3.sitename}"</f:then><f:else>Confirm the change of your email address at "{typo3.sitename}"</f:else></f:if></f:section>
 <f:section name="Title">Confirmation code for your email address</f:section>
 <f:section name="Main">
     <p>
-        <f:if condition="{firstAddress}">
+        <f:if condition="{toNewAddress}">
             <f:then>Somebody entered this email address for a backend account at &quot;{typo3.sitename}&quot;.</f:then>
             <f:else>The backend user <strong>{username}</strong> at &quot;{typo3.sitename}&quot; asked to change the email address of the account to <strong>{newEmailAddress}</strong>.</f:else>
         </f:if>
     </p>
     <p>
-        Enter this code on the confirmation page of the user settings. The code expires in {validMinutes} minutes.
+        <f:if condition="{toNewAddress}"><f:then>Enter this code on the confirmation page of the user settings.</f:then><f:else>Enter this code on the confirmation page of the user settings, together with the code that was sent to the new address.</f:else></f:if> The code expires in {validMinutes} minutes.
     </p>
     <p style="font-size: 2em; letter-spacing: 0.2em;"><strong>{code}</strong></p>
     <p>
-        <f:if condition="{firstAddress}"><f:then>If you do not know this account, ignore this email.</f:then><f:else>If you did not ask for this, do not enter the code. Change your password, because somebody else may know it.</f:else></f:if>
+        <f:if condition="{toNewAddress}"><f:then>If you do not know this account, ignore this email.</f:then><f:else>If you did not ask for this, do not enter the code. Change your password, because somebody else may know it.</f:else></f:if>
     </p>
 </f:section>

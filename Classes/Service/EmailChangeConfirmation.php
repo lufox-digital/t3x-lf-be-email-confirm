@@ -28,9 +28,11 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  * Keeps a requested change of the own email address in the backend user session
  * until the user enters the code that was sent by mail.
  *
- * The code goes to the current address. A user without a current address gets
- * it at the new address. Two limits per user, kept outside the session, stop
- * guessing: code requests per hour and wrong codes per hour.
+ * One code goes to the current address and one to the new address, as the OWASP
+ * process for a change of the registered email address recommends. A user
+ * without a current address gets one code at the new address. Two limits per
+ * user, kept outside the session, stop guessing: code requests per hour and
+ * wrong codes per hour.
  */
 final readonly class EmailChangeConfirmation
 {
@@ -81,7 +83,7 @@ final readonly class EmailChangeConfirmation
     }
 
     /**
-     * Stores the requested address in the session and mails the code.
+     * Stores the requested address in the session and mails the codes.
      * The caller must not store the new address.
      */
     public function request(ServerRequestInterface $request, BackendUserAuthentication $backendUser, string $newEmailAddress): RequestOutcome
@@ -95,26 +97,31 @@ final readonly class EmailChangeConfirmation
         }
 
         $currentEmailAddress = $this->getCurrentEmailAddress($backendUser);
-        $recipient           = trim($currentEmailAddress) !== '' ? $currentEmailAddress : $newEmailAddress;
-        $code                = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        // The code to the current address shows that the owner of the account agrees,
+        // the code to the new address shows that the user can read the new address
+        $newAddressCode     = $this->createCode();
+        $currentAddressCode = trim($currentEmailAddress) === '' ? '' : $this->createCode();
 
         try {
-            $email = $this->createEmail($request)
-                ->to(new Address($recipient, $recipient === $newEmailAddress ? '' : $this->getUserField($backendUser, 'realName')))
-                ->assign('code', $code)
-                ->assign('newEmailAddress', $newEmailAddress)
-                ->assign('firstAddress', $recipient === $newEmailAddress)
-                ->assign('username', $this->getUserField($backendUser, 'username'))
-                ->assign('validMinutes', intdiv(self::LIFETIME, 60))
-                ->setTemplate('NrBeEmailConfirm/ConfirmationCode');
+            $emails = [];
+
+            if ($currentAddressCode !== '') {
+                $emails[] = $this->createCodeEmail($request, $backendUser, trim($currentEmailAddress), $currentAddressCode, $newEmailAddress, false);
+            }
+
+            $emails[] = $this->createCodeEmail($request, $backendUser, $newEmailAddress, $newAddressCode, $newEmailAddress, true);
             $backendUser->setAndSaveSessionData(self::SESSION_KEY, [
                 'email'    => $newEmailAddress,
                 'current'  => $currentEmailAddress,
-                'hmac'     => $this->createHmac($backendUser, $newEmailAddress, $code),
+                'hmac'     => $this->createHmac($backendUser, $newEmailAddress, $currentAddressCode . ':' . $newAddressCode),
                 'expires'  => time() + self::LIFETIME,
                 'attempts' => 0,
+                'twoCodes' => $currentAddressCode !== '',
             ]);
-            $this->mailer->send($email);
+
+            foreach ($emails as $email) {
+                $this->mailer->send($email);
+            }
         } catch (Throwable $exception) {
             $this->cancel($backendUser);
             $this->logger->error('Could not send the email change confirmation code of user {username}: {message}', [
@@ -134,10 +141,19 @@ final readonly class EmailChangeConfirmation
     }
 
     /**
-     * Checks the code against the pending change. A correct code stores the new
-     * address in be_users.email of the given user.
+     * True when the pending change needs a code from the current and a code from the new address.
      */
-    public function confirm(BackendUserAuthentication $backendUser, string $code): ConfirmationOutcome
+    public function needsTwoCodes(BackendUserAuthentication $backendUser): bool
+    {
+        return $this->getPending($backendUser)['twoCodes'] ?? false;
+    }
+
+    /**
+     * Checks the codes against the pending change. Correct codes store the new
+     * address in be_users.email of the given user. $currentAddressCode is ignored
+     * when the user had no address.
+     */
+    public function confirm(BackendUserAuthentication $backendUser, string $currentAddressCode, string $newAddressCode): ConfirmationOutcome
     {
         $pending = $this->getPending($backendUser);
 
@@ -151,7 +167,9 @@ final readonly class EmailChangeConfirmation
             return ConfirmationOutcome::RateLimited;
         }
 
-        if (hash_equals($pending['hmac'], $this->createHmac($backendUser, $pending['email'], trim($code)))) {
+        $codes = ($pending['twoCodes'] ? trim($currentAddressCode) : '') . ':' . trim($newAddressCode);
+
+        if (hash_equals($pending['hmac'], $this->createHmac($backendUser, $pending['email'], $codes))) {
             $this->cancel($backendUser);
             $this->storeEmailAddress($backendUser, $pending['email']);
 
@@ -212,7 +230,7 @@ final readonly class EmailChangeConfirmation
     }
 
     /**
-     * @return array{email: string, current: string, hmac: string, expires: int, attempts: int}|null
+     * @return array{email: string, current: string, hmac: string, expires: int, attempts: int, twoCodes: bool}|null
      */
     private function getPending(BackendUserAuthentication $backendUser): ?array
     {
@@ -227,8 +245,9 @@ final readonly class EmailChangeConfirmation
         $hmac     = $pending['hmac'] ?? null;
         $expires  = $pending['expires'] ?? null;
         $attempts = $pending['attempts'] ?? null;
+        $twoCodes = $pending['twoCodes'] ?? null;
 
-        if (!is_string($email) || !is_string($current) || !is_string($hmac) || !is_int($expires) || !is_int($attempts)) {
+        if (!is_string($email) || !is_string($current) || !is_string($hmac) || !is_int($expires) || !is_int($attempts) || !is_bool($twoCodes)) {
             return null;
         }
 
@@ -238,7 +257,7 @@ final readonly class EmailChangeConfirmation
             return null;
         }
 
-        return ['email' => $email, 'current' => $current, 'hmac' => $hmac, 'expires' => $expires, 'attempts' => $attempts];
+        return ['email' => $email, 'current' => $current, 'hmac' => $hmac, 'expires' => $expires, 'attempts' => $attempts, 'twoCodes' => $twoCodes];
     }
 
     /**
@@ -269,6 +288,30 @@ final readonly class EmailChangeConfirmation
             $this->getUserId($backendUser) . '|' . $this->getCurrentEmailAddress($backendUser) . '|' . $newEmailAddress . '|' . $code,
             self::class,
         );
+    }
+
+    private function createCode(): string
+    {
+        return str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    }
+
+    private function createCodeEmail(
+        ServerRequestInterface $request,
+        BackendUserAuthentication $backendUser,
+        string $recipient,
+        string $code,
+        string $newEmailAddress,
+        bool $toNewAddress,
+    ): FluidEmail {
+        // An address that is not confirmed yet does not get the real name
+        return $this->createEmail($request)
+            ->to(new Address($recipient, $toNewAddress ? '' : $this->getUserField($backendUser, 'realName')))
+            ->assign('code', $code)
+            ->assign('newEmailAddress', $newEmailAddress)
+            ->assign('toNewAddress', $toNewAddress)
+            ->assign('username', $this->getUserField($backendUser, 'username'))
+            ->assign('validMinutes', intdiv(self::LIFETIME, 60))
+            ->setTemplate('NrBeEmailConfirm/ConfirmationCode');
     }
 
     private function createEmail(ServerRequestInterface $request): FluidEmail

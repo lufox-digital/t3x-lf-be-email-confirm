@@ -1,14 +1,15 @@
 # Backend email change confirmation (nr_be_email_confirm)
 
 TYPO3 extension for TYPO3 13.4 LTS and 14.3 LTS. A backend user who changes the
-own email address in the module "User Settings" must confirm the change with a
-code. Administrators can forbid users to change their own address.
+own email address in the module "User Settings" must enter the password and
+confirm the change with two codes: one sent to the current address and one sent
+to the new address. Administrators can forbid users to change their own address.
 
 | Key | Value |
 |-----|-------|
 | Extension key | `nr_be_email_confirm` |
 | Composer package | `netresearch/nr-be-email-confirm` |
-| TYPO3 | ^13.4 \|\| ^14.3 |
+| TYPO3 | ^13.4.13 \|\| ^14.3 |
 | PHP | ^8.2 |
 | License | GPL-2.0-or-later |
 
@@ -25,20 +26,25 @@ The backend must be able to send emails (`$GLOBALS['TYPO3_CONF_VARS']['MAIL']`).
 ### Confirmation of a new address
 
 1. The user enters a new email address in "User Settings" and saves.
-2. The extension keeps the stored address and sends a 6-digit code by email:
-   - to the current address of the user,
-   - or to the new address, if the user has no address yet.
-   The extension sends nothing to the new address while a current address exists.
-3. The module header shows the button "Confirm new email address". It opens a
-   confirmation page with the pending address, a code field, "Confirm" and
-   "Cancel".
-4. A correct code stores the new address in the record of the logged-in user
-   and returns to "User Settings".
+2. TYPO3 asks for the password (step-up authentication), unless the user
+   entered it recently. One password dialog also covers a new password that is
+   saved in the same form.
+3. The extension keeps the stored address and sends one 6-digit code to the
+   current address and another to the new address. A user without an address
+   gets one code at the new address. This follows the OWASP process for a
+   change of the registered email address.
+4. The module header shows the button "Confirm new email address". It opens a
+   confirmation page with the pending address, a field for each code,
+   "Confirm" and "Cancel".
+5. TYPO3 asks for the password again if the earlier entry has expired. Correct
+   codes then store the new address in the record of the logged-in user and
+   return to "User Settings".
 
 Limits:
 
-- A code expires after 15 minutes.
-- Five wrong codes end the pending change.
+- The codes expire after 15 minutes.
+- Five wrong entries end the pending change. An entry with one code wrong counts
+  as a wrong entry. An entry with one field empty does not count.
 - Per backend user and independent of the session: about 3 code requests per
   hour and about 5 code entries per hour. The limits use a sliding window, so
   a few more requests can pass at the boundary of two windows. When the request limit is reached,
@@ -65,7 +71,7 @@ Two switches stop backend users from changing their own email address in
 Administrators still change the address of any user in the backend user record
 (List module, record editing). The extension does not change that path. An
 administrator who switched to another user changes the address in the user
-settings directly, without a code.
+settings directly, without codes.
 
 ## Development
 

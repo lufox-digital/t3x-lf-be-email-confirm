@@ -1,6 +1,6 @@
 {
     "name": "netresearch/nr-be-email-confirm",
-    "description": "Backend users confirm a change of their own email address with a code sent to the current address. Administrators can forbid users to change their own address.",
+    "description": "Backend users confirm a change of their own email address with the password and two codes, one sent to the current and one to the new address. Administrators can forbid users to change their own address.",
     "license": "GPL-2.0-or-later",
     "type": "typo3-cms-extension",
     "keywords": [
@@ -21,10 +21,10 @@
         "php": "^8.2",
         "symfony/mime": "^7.4",
         "symfony/rate-limiter": "^7.4",
-        "typo3/cms-backend": "^13.4 || ^14.3",
-        "typo3/cms-core": "^13.4 || ^14.3",
-        "typo3/cms-fluid": "^13.4 || ^14.3",
-        "typo3/cms-setup": "^13.4 || ^14.3"
+        "typo3/cms-backend": "^13.4.13 || ^14.3",
+        "typo3/cms-core": "^13.4.13 || ^14.3",
+        "typo3/cms-fluid": "^13.4.13 || ^14.3",
+        "typo3/cms-setup": "^13.4.13 || ^14.3"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.68",
