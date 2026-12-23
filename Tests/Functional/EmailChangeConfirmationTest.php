@@ -12,7 +12,9 @@ namespace Netresearch\NrBeEmailConfirm\Tests\Functional;
 use Netresearch\NrBeEmailConfirm\Controller\EmailChangeConfirmationController;
 use Netresearch\NrBeEmailConfirm\Tests\Functional\Fixtures\SecondMailFailsTransport;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Http\Message\ResponseInterface;
+use TYPO3\CMS\Backend\Controller\SwitchUserController;
 use TYPO3\CMS\Backend\Middleware\SudoModeInterceptor;
 use TYPO3\CMS\Backend\Routing\Router;
 use TYPO3\CMS\Backend\Security\SudoMode\Access\AccessFactory;
@@ -119,6 +121,45 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
 
         self::assertSame(0, $this->countSentMails());
         self::assertSame('new@example.com', $this->getStoredEmailAddress(self::EDITOR));
+    }
+
+    #[Test]
+    #[TestWith([self::EDITOR, 'old@example.com'], 'user with another address')]
+    #[TestWith([self::EDITOR, 'admin@example.com'], 'user with the same address')]
+    #[TestWith([self::LOCKED, 'locked@example.com'], 'user who may not change the address')]
+    public function pendingChangeOfAnAdministratorSurvivesSwitchingToAnotherUser(int $targetUser, string $targetAddress): void
+    {
+        $this->getConnectionPool()
+            ->getConnectionForTable('be_users')
+            ->update('be_users', ['email' => $targetAddress], ['uid' => $targetUser]);
+        $this->logIn(1);
+        $this->submitSetupModule('new@example.com');
+        $codes = $this->getCodes();
+
+        $this->switchUser(['targetUser' => (string) $targetUser]);
+
+        self::assertSame($targetUser, $this->getUserId());
+        self::assertSame(1, $this->getBackendUser()->getOriginalUserIdWhenInSwitchUserMode());
+
+        $html = $this->openSetupModule();
+
+        self::assertStringNotContainsString('user/email-change/confirm', $html);
+        self::assertStringNotContainsString('The change of your email address ended', $html);
+
+        $this->submitConfirmation($codes);
+
+        self::assertStringContainsString('No change of your email address waits for confirmation', $this->getQueuedFlashMessages());
+        self::assertSame($targetAddress, $this->getStoredEmailAddress($targetUser));
+
+        $this->switchUser(null);
+
+        self::assertSame(1, $this->getUserId());
+        self::assertStringContainsString('user/email-change/confirm', $this->openSetupModule());
+
+        $this->submitConfirmation($codes);
+
+        self::assertSame('new@example.com', $this->getStoredEmailAddress(1));
+        self::assertSame($targetAddress, $this->getStoredEmailAddress($targetUser));
     }
 
     #[Test]
@@ -857,6 +898,34 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     {
         $this->backendUser = $this->setUpBackendUser($uid);
         $GLOBALS['LANG']   = $this->get(LanguageServiceFactory::class)->createFromUserPreferences($this->backendUser);
+    }
+
+    /**
+     * Switches to another user, or back with null, and logs in with the session of the switched user
+     * like the next request does.
+     *
+     * @param array{targetUser: string}|null $body
+     */
+    private function switchUser(?array $body): void
+    {
+        $controller = $this->get(SwitchUserController::class);
+        $request    = new ServerRequest('https://typo3-testing.local/typo3/', 'POST', null, [], [
+            'HTTP_HOST'   => 'typo3-testing.local',
+            'HTTPS'       => 'on',
+            'REMOTE_ADDR' => '127.0.0.1',
+            'REQUEST_URI' => '/typo3/',
+            'SCRIPT_NAME' => '/index.php',
+        ]);
+        $request  = $request->withAttribute('normalizedParams', NormalizedParams::createFromRequest($request));
+        $response = $body === null
+            ? $controller->exitSwitchUserAction($request)
+            : $controller->switchUserAction($request->withParsedBody($body));
+        self::assertStringContainsString('"success":true', (string) $response->getBody());
+
+        $request            = $request->withCookieParams(['be_typo_user' => $this->getBackendUser()->getSession()->getJwt()]);
+        $this->backendUser  = $this->authenticateBackendUser(GeneralUtility::makeInstance(BackendUserAuthentication::class), $request);
+        $GLOBALS['BE_USER'] = $this->backendUser;
+        $GLOBALS['LANG']    = $this->get(LanguageServiceFactory::class)->createFromUserPreferences($this->backendUser);
     }
 
     private function disableEmailFieldByTsConfig(): void

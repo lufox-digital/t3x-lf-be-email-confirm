@@ -111,6 +111,7 @@ final readonly class EmailChangeConfirmation
 
             $emails[] = $this->createCodeEmail($request, $backendUser, $newEmailAddress, $newAddressCode, $newEmailAddress, true);
             $backendUser->setAndSaveSessionData(self::SESSION_KEY, [
+                'user'     => $this->getUserId($backendUser),
                 'email'    => $newEmailAddress,
                 'current'  => $currentEmailAddress,
                 'hmac'     => $this->createHmac($backendUser, $newEmailAddress, $currentAddressCode . ':' . $newAddressCode),
@@ -142,7 +143,7 @@ final readonly class EmailChangeConfirmation
      */
     public function hasRequestedChange(BackendUserAuthentication $backendUser): bool
     {
-        return is_array($backendUser->getSessionData(self::SESSION_KEY));
+        return $this->getOwnEntry($backendUser) !== null;
     }
 
     /**
@@ -255,13 +256,13 @@ final readonly class EmailChangeConfirmation
     }
 
     /**
-     * @return array{email: string, current: string, hmac: string, expires: int, attempts: int, twoCodes: bool}|null
+     * @return array{user: int, email: string, current: string, hmac: string, expires: int, attempts: int, twoCodes: bool}|null
      */
     private function getPending(BackendUserAuthentication $backendUser): ?array
     {
-        $pending = $backendUser->getSessionData(self::SESSION_KEY);
+        $pending = $this->getOwnEntry($backendUser);
 
-        if (!is_array($pending)) {
+        if ($pending === null) {
             return null;
         }
 
@@ -282,7 +283,20 @@ final readonly class EmailChangeConfirmation
             return null;
         }
 
-        return ['email' => $email, 'current' => $current, 'hmac' => $hmac, 'expires' => $expires, 'attempts' => $attempts, 'twoCodes' => $twoCodes];
+        return ['user' => $this->getUserId($backendUser), 'email' => $email, 'current' => $current, 'hmac' => $hmac, 'expires' => $expires, 'attempts' => $attempts, 'twoCodes' => $twoCodes];
+    }
+
+    /**
+     * The session keeps its data when an administrator switches to another user. An entry
+     * of the administrator is not a change of that user and stays for the switch back.
+     *
+     * @return array<mixed>|null
+     */
+    private function getOwnEntry(BackendUserAuthentication $backendUser): ?array
+    {
+        $entry = $backendUser->getSessionData(self::SESSION_KEY);
+
+        return is_array($entry) && ($entry['user'] ?? null) === $this->getUserId($backendUser) ? $entry : null;
     }
 
     /**
