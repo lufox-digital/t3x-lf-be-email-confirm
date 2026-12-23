@@ -163,6 +163,8 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertStringContainsString('new@example.com', $html);
         self::assertStringContainsString('maxlength="6"', $html);
         self::assertStringNotContainsString('pattern=', $html);
+        // The browser must send empty fields, because only the server knows whether the change ended
+        self::assertDoesNotMatchRegularExpression('/<input[^>]*\srequired[\s\/>]/', $html);
         self::assertStringContainsString('autocomplete="one-time-code"', $html);
         self::assertStringContainsString('inputmode="numeric"', $html);
         self::assertMatchesRegularExpression('/name="formToken" value="[0-9a-f]{20,}"/', $html);
@@ -592,7 +594,9 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
 
         self::assertMatchesRegularExpression('/^To: new@example\.com\r?$/m', $this->getSentMail());
         self::assertStringContainsString('A confirmation code was sent to the new email address', $html);
-        $confirmationPage = (string) $this->submitConfirmation([])->getBody();
+        $confirmationPage = (string) $this->submitConfirmation(['code' => ''])->getBody();
+        self::assertStringContainsString('Enter the code from each email', $confirmationPage);
+        self::assertSame(0, $this->getPendingSession()['attempts'] ?? null);
         self::assertStringContainsString('Enter it to store this email address', $confirmationPage);
         self::assertStringNotContainsString('name="currentCode"', $confirmationPage);
         self::assertMatchesRegularExpression('/name="code"[^>]*autofocus/', $confirmationPage);

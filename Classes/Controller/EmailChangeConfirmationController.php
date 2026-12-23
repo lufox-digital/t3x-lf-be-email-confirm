@@ -82,8 +82,8 @@ final readonly class EmailChangeConfirmationController
                 $this->messages->add('confirm.cancelled', ContextualFeedbackSeverity::OK, true);
 
                 return $this->redirectToUserSettings();
-            } elseif ($this->emailChangeConfirmation->needsTwoCodes($backendUser)
-                && ($this->getCode($body, 'currentCode') === '' || $this->getCode($body, 'code') === '')
+            } elseif ($this->getCode($body, 'code') === ''
+                || ($this->emailChangeConfirmation->needsTwoCodes($backendUser) && $this->getCode($body, 'currentCode') === '')
             ) {
                 $this->messages->add('confirm.codeMissing', ContextualFeedbackSeverity::ERROR);
             } else {

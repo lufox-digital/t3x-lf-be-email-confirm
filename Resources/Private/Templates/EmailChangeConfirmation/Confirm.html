@@ -27,7 +27,7 @@
                     inputmode="numeric"
                     maxlength="6"
                     autocomplete="off"
-                    required
+                    aria-required="true"
                     autofocus
                 />
             </div>
@@ -47,7 +47,7 @@
                 inputmode="numeric"
                 maxlength="6"
                 autocomplete="one-time-code"
-                required
+                aria-required="true"
                 {f:if(condition: twoCodes, else: 'autofocus')}
             />
         </div>
