@@ -50,6 +50,12 @@ final readonly class EmailChangeConfirmationController
             return $this->redirectToUserSettings();
         }
 
+        if ($this->emailChangeConfirmation->endDisallowedChange($backendUser)) {
+            $this->messages->add('confirm.disallowed', ContextualFeedbackSeverity::ERROR, true);
+
+            return $this->redirectToUserSettings();
+        }
+
         $pendingEmailAddress = $this->emailChangeConfirmation->getPendingEmailAddress($backendUser);
 
         if ($pendingEmailAddress === null) {
@@ -69,11 +75,6 @@ final readonly class EmailChangeConfirmationController
             } elseif (($body['cancel'] ?? '') !== '') {
                 $this->emailChangeConfirmation->cancel($backendUser);
                 $this->messages->add('confirm.cancelled', ContextualFeedbackSeverity::OK, true);
-
-                return $this->redirectToUserSettings();
-            } elseif ($this->emailChangeConfirmation->isChangeDisallowed($backendUser)) {
-                $this->emailChangeConfirmation->cancel($backendUser);
-                $this->messages->add('change.disallowed', ContextualFeedbackSeverity::ERROR, true);
 
                 return $this->redirectToUserSettings();
             } elseif ($this->emailChangeConfirmation->needsTwoCodes($backendUser)

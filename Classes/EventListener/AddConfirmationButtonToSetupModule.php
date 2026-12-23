@@ -21,11 +21,13 @@ use TYPO3\CMS\Backend\Template\Components\ModifyButtonBarEvent;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Imaging\IconFactory;
 use TYPO3\CMS\Core\Imaging\IconSize;
+use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
  * Shows a link to the confirmation page in the header of the user settings
- * module while a change of the email address waits for its code.
+ * module while a change of the email address waits for its code. Ends the change
+ * when the user may not change the address.
  */
 final readonly class AddConfirmationButtonToSetupModule
 {
@@ -48,6 +50,13 @@ final readonly class AddConfirmationButtonToSetupModule
         $route = $request->getAttribute('route');
 
         if (!is_object($route) || !method_exists($route, 'getOption') || $route->getOption('_identifier') !== 'user_setup') {
+            return;
+        }
+
+        // The buttons are collected before the module renders its messages
+        if ($this->emailChangeConfirmation->endDisallowedChange($backendUser)) {
+            $this->messages->add('confirm.disallowed', ContextualFeedbackSeverity::ERROR);
+
             return;
         }
 

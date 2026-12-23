@@ -66,6 +66,9 @@
       <trans-unit id="confirm.ended">
         <source>The change of your email address ended. Your email address was not changed.</source>
       </trans-unit>
+      <trans-unit id="confirm.disallowed">
+        <source>The change of your email address ended before it was confirmed. You cannot change your email address yourself. Ask an administrator to change it.</source>
+      </trans-unit>
       <trans-unit id="confirm.rateLimited">
         <source>Too many confirmation codes were entered wrong. Your email address was not changed. Try again in one hour, or ask an administrator.</source>
       </trans-unit>

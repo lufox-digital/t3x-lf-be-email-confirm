@@ -13,4 +13,5 @@
 - Limits: code expiry after 15 minutes, five wrong entries per pending change, and per user
   about 3 code requests and about 5 code entries per hour.
 - Extension configuration `disallowEmailChange` and support for the User TSconfig
-  `setup.fields.email.disabled = 1`: the extension rejects the change on the server.
+  `setup.fields.email.disabled = 1`: the extension rejects the change on the server and ends
+  a pending change.

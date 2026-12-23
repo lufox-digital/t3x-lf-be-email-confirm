@@ -58,7 +58,9 @@ stores the posted address.
 ### Forbid the change of the own address
 
 Two switches stop backend users from changing their own email address in
-"User Settings". The extension then rejects every change and shows a message.
+"User Settings". The extension then rejects every change and shows a message. A
+change that waits for its codes ends when the user opens "User Settings" or the
+confirmation page.
 
 - Whole installation: extension configuration `disallowEmailChange`
   (Admin Tools > Settings > Extension Configuration, default off).

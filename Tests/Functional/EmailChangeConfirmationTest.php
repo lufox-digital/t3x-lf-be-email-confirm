@@ -476,6 +476,60 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function codesDoNotConfirmAfterTsConfigDisabledTheField(): void
+    {
+        $this->logIn(self::EDITOR);
+        $this->submitSetupModule('new@example.com');
+        $codes = $this->getCodes();
+        $this->disableEmailFieldByTsConfig();
+        $response = $this->submitConfirmation($codes);
+
+        self::assertSame(303, $response->getStatusCode());
+        self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
+        self::assertNull($this->getPendingSession());
+        self::assertStringContainsString('The change of your email address ended', $this->getQueuedFlashMessages());
+        self::assertStringContainsString('You cannot change your email address yourself', $this->getQueuedFlashMessages());
+    }
+
+    #[Test]
+    public function openingTheConfirmationPageEndsThePendingChangeAfterTsConfigDisabledTheField(): void
+    {
+        $this->logIn(self::EDITOR);
+        $this->submitSetupModule('new@example.com');
+        $this->disableEmailFieldByTsConfig();
+        $response = $this->openConfirmationPage();
+
+        self::assertSame(303, $response->getStatusCode());
+        self::assertNull($this->getPendingSession());
+        self::assertStringContainsString('The change of your email address ended', $this->getQueuedFlashMessages());
+    }
+
+    #[Test]
+    public function openingTheUserSettingsEndsThePendingChangeAfterTsConfigDisabledTheField(): void
+    {
+        $this->logIn(self::EDITOR);
+        $this->submitSetupModule('new@example.com');
+        $this->disableEmailFieldByTsConfig();
+        $html = $this->openSetupModule();
+
+        self::assertNull($this->getPendingSession());
+        self::assertStringContainsString('The change of your email address ended', $html);
+        self::assertStringNotContainsString('user/email-change/confirm', $html);
+    }
+
+    #[Test]
+    public function openingTheUserSettingsKeepsThePendingChange(): void
+    {
+        $this->logIn(self::EDITOR);
+        $this->submitSetupModule('new@example.com');
+        $html = $this->openSetupModule();
+
+        self::assertNotNull($this->getPendingSession());
+        self::assertStringNotContainsString('The change of your email address ended', $html);
+        self::assertStringContainsString('user/email-change/confirm', $html);
+    }
+
+    #[Test]
     public function userWithoutAddressConfirmsTheFirstAddressWithCodeSentToIt(): void
     {
         $this->getConnectionPool()
@@ -667,6 +721,19 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $GLOBALS['LANG']   = $this->get(LanguageServiceFactory::class)->createFromUserPreferences($this->backendUser);
     }
 
+    private function disableEmailFieldByTsConfig(): void
+    {
+        $backendUser = $this->getBackendUser();
+        self::assertIsArray($backendUser->user);
+        $backendUser->user['TSconfig'] = 'setup.fields.email.disabled = 1';
+        $backendUser->fetchGroupData();
+    }
+
+    private function openSetupModule(): string
+    {
+        return $this->runSetupModule($this->createRequest('user_setup', 'GET'));
+    }
+
     private function submitSetupModule(string $emailAddress, string $newPassword = ''): string
     {
         $request   = $this->createRequest('user_setup', 'POST');
@@ -685,7 +752,6 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
             if ($newPassword !== '') {
                 $data['be_users'] += ['password' => $newPassword, 'password2' => $newPassword];
             }
-            $controllerClass = 'TYPO3\\CMS\\Setup\\Controller\\SetupModuleController';
         } else {
             $data = [
                 'save'              => '1',
@@ -695,12 +761,17 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
             if ($newPassword !== '') {
                 $data['be_users_settings'][$uid] += ['be_users__password' => $newPassword, 'user_settings__password2' => $newPassword];
             }
-            $controllerClass = 'TYPO3\\CMS\\Backend\\Controller\\SetupModuleController';
         }
 
-        $request                  = $request->withParsedBody(['formToken' => $formToken, 'data' => $data]);
+        return $this->runSetupModule($request->withParsedBody(['formToken' => $formToken, 'data' => $data]));
+    }
+
+    private function runSetupModule(ServerRequest $request): string
+    {
         $GLOBALS['TYPO3_REQUEST'] = $request;
-        $controller               = $this->get($controllerClass);
+        $controller               = $this->get((new Typo3Version())->getMajorVersion() < 14
+            ? 'TYPO3\\CMS\\Setup\\Controller\\SetupModuleController'
+            : 'TYPO3\\CMS\\Backend\\Controller\\SetupModuleController');
         self::assertIsObject($controller);
         self::assertTrue(method_exists($controller, 'mainAction'));
         $response = $controller->mainAction($request);
@@ -708,6 +779,12 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $this->reloadBackendUser();
 
         return (string) $response->getBody();
+    }
+
+    private function openConfirmationPage(): ResponseInterface
+    {
+        return $this->get(EmailChangeConfirmationController::class)
+            ->handleRequest($this->createRequest(EmailChangeConfirmationController::ROUTE, 'GET'));
     }
 
     /**

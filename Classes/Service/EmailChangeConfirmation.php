@@ -135,6 +135,31 @@ final readonly class EmailChangeConfirmation
         return RequestOutcome::Requested;
     }
 
+    /**
+     * True when a change was requested and neither confirmed nor cancelled, also when it
+     * can no longer be confirmed. Read it before getPendingEmailAddress(), which removes
+     * such a change.
+     */
+    public function hasRequestedChange(BackendUserAuthentication $backendUser): bool
+    {
+        return is_array($backendUser->getSessionData(self::SESSION_KEY));
+    }
+
+    /**
+     * Ends a requested change when the user may not change the address. Returns true
+     * when a change ended.
+     */
+    public function endDisallowedChange(BackendUserAuthentication $backendUser): bool
+    {
+        if (!$this->hasRequestedChange($backendUser) || !$this->isChangeDisallowed($backendUser)) {
+            return false;
+        }
+
+        $this->cancel($backendUser);
+
+        return true;
+    }
+
     public function getPendingEmailAddress(BackendUserAuthentication $backendUser): ?string
     {
         return $this->getPending($backendUser)['email'] ?? null;
