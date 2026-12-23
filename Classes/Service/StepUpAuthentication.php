@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrBeEmailConfirm\Service;
+namespace Lufox\LfBeEmailConfirm\Service;
 
 use Psr\EventDispatcher\EventDispatcherInterface;
 use TYPO3\CMS\Backend\Middleware\SudoModeInterceptor;

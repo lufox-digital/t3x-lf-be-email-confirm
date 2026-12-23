@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrBeEmailConfirm\Utility;
+namespace Lufox\LfBeEmailConfirm\Utility;
 
 use TYPO3\CMS\Core\Authentication\AbstractUserAuthentication;
 use TYPO3\CMS\Core\Localization\LanguageService;
@@ -21,7 +21,7 @@ use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
  */
 final readonly class Messages
 {
-    private const LANGUAGE_FILE = 'LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:';
+    private const LANGUAGE_FILE = 'LLL:EXT:lf_be_email_confirm/Resources/Private/Language/locallang.xlf:';
 
     private const CORE_LANGUAGE_FILE = 'LLL:EXT:core/Resources/Private/Language/locallang_core.xlf:';
 

@@ -10,7 +10,7 @@ Security fixes go into the latest release.
 ## Report a vulnerability
 
 Do not open a public issue for a vulnerability. Report it privately through
-[GitHub Security Advisories](https://github.com/lufox-digital/t3x-nr-be-email-confirm/security/advisories/new).
+[GitHub Security Advisories](https://github.com/lufox-digital/t3x-lf-be-email-confirm/security/advisories/new).
 
 Include:
 
@@ -24,5 +24,5 @@ advisory names you as the reporter, unless you do not want that.
 
 ## Scope
 
-This policy covers the code of the extension `nr_be_email_confirm`. Report a
+This policy covers the code of the extension `lf_be_email_confirm`. Report a
 vulnerability in TYPO3 itself to the [TYPO3 Security Team](https://typo3.org/community/teams/security).

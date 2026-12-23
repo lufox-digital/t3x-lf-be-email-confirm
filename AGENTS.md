@@ -5,7 +5,7 @@
 
 ## Project overview
 
-**nr_be_email_confirm** -- TYPO3 extension: a backend user confirms a change of the own
+**lf_be_email_confirm** -- TYPO3 extension: a backend user confirms a change of the own
 email address in "User Settings" with two codes, one mailed to the current address and one
 to the new address (one code at the new address when there is no address), after the
 TYPO3 password check (step-up). Administrators can forbid the change (extension configuration
@@ -14,14 +14,14 @@ TYPO3 password check (step-up). Administrators can forbid the change (extension 
 | Key | Value |
 |-----|-------|
 | Vendor | Lufox Digital GmbH |
-| Composer | `netresearch/nr-be-email-confirm` |
-| Extension key | `nr_be_email_confirm` |
-| Namespace | `Netresearch\NrBeEmailConfirm` |
+| Composer | `lufox/lf-be-email-confirm` |
+| Extension key | `lf_be_email_confirm` |
+| Namespace | `Lufox\LfBeEmailConfirm` |
 | TYPO3 | ^13.4.13 \|\| ^14.3 |
 | PHP | ^8.2 |
 
 A rename of the extension key touches every hit of
-`grep -rn nr_be_email_confirm --exclude-dir=.Build .`, the backend route name and the tests
+`grep -rn lf_be_email_confirm --exclude-dir=.Build .`, the backend route name and the tests
 included.
 
 ## Global rules
@@ -43,7 +43,7 @@ included.
 Classes/Hook/SetupModuleEmailChangeHook.php     -> hook modifyUserDataBeforeSave of the setup module
 Classes/Service/EmailChangeConfirmation.php     -> pending change, codes, mails, rate limits, storing
 Classes/Service/StepUpAuthentication.php        -> password check (TYPO3 sudo mode, internal API)
-Classes/Controller/EmailChangeConfirmationController.php -> backend route nr_be_email_confirm
+Classes/Controller/EmailChangeConfirmationController.php -> backend route lf_be_email_confirm
 Classes/EventListener/AddConfirmationButtonToSetupModule.php -> docheader button while pending, ends a disallowed change
 Classes/Utility/HeaderLinkFactory.php           -> links in the module header (14.3 and 13.4 API)
 Resources/Public/JavaScript/focus-code-field.js -> focus on the first code field

@@ -14,14 +14,14 @@ Installation
     ..  code-block:: bash
         :caption: In the root directory of the project
 
-        composer require netresearch/nr-be-email-confirm
+        composer require lufox/lf-be-email-confirm
 
 #.  Set up the extension and flush the caches:
 
     ..  code-block:: bash
         :caption: In the root directory of the project
 
-        vendor/bin/typo3 extension:setup --extension=nr_be_email_confirm
+        vendor/bin/typo3 extension:setup --extension=lf_be_email_confirm
         vendor/bin/typo3 cache:flush
 
 #.  Check that TYPO3 can send emails. The settings are in

@@ -7,13 +7,13 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrBeEmailConfirm\Controller;
+namespace Lufox\LfBeEmailConfirm\Controller;
 
-use Netresearch\NrBeEmailConfirm\Service\ConfirmationOutcome;
-use Netresearch\NrBeEmailConfirm\Service\EmailChangeConfirmation;
-use Netresearch\NrBeEmailConfirm\Service\StepUpAuthentication;
-use Netresearch\NrBeEmailConfirm\Utility\HeaderLinkFactory;
-use Netresearch\NrBeEmailConfirm\Utility\Messages;
+use Lufox\LfBeEmailConfirm\Service\ConfirmationOutcome;
+use Lufox\LfBeEmailConfirm\Service\EmailChangeConfirmation;
+use Lufox\LfBeEmailConfirm\Service\StepUpAuthentication;
+use Lufox\LfBeEmailConfirm\Utility\HeaderLinkFactory;
+use Lufox\LfBeEmailConfirm\Utility\Messages;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Backend\Module\ModuleProvider;
@@ -30,9 +30,9 @@ use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
  */
 final readonly class EmailChangeConfirmationController
 {
-    public const ROUTE = 'nr_be_email_confirm';
+    public const ROUTE = 'lf_be_email_confirm';
 
-    private const FORM_NAME = 'nrBeEmailConfirm';
+    private const FORM_NAME = 'lfBeEmailConfirm';
 
     private const FORM_ACTION = 'confirm';
 
@@ -121,7 +121,7 @@ final readonly class EmailChangeConfirmationController
             $request->withAttribute('module', $this->moduleProvider->getModule('user_setup', $backendUser)),
         );
         $moduleTemplate->setTitle($this->messages->translate('confirm.title'));
-        $this->pageRenderer->loadJavaScriptModule('@netresearch/nr-be-email-confirm/focus-code-field.js');
+        $this->pageRenderer->loadJavaScriptModule('@lufox/lf-be-email-confirm/focus-code-field.js');
         $buttonBar = $moduleTemplate->getDocHeaderComponent()->getButtonBar();
         $buttonBar->addButton($this->headerLinkFactory->create(
             $buttonBar,

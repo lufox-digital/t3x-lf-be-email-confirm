@@ -21,7 +21,7 @@ that already waits for its codes ends when the user opens
 Whole installation: extension configuration
 ===========================================
 
-Open the extension configuration of `nr_be_email_confirm`:
+Open the extension configuration of `lf_be_email_confirm`:
 
 *   TYPO3 14.3: :guilabel:`System > Settings > Extension Configuration`
 *   TYPO3 13.4: :guilabel:`Admin Tools > Settings > Extension Configuration`

@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrBeEmailConfirm\Service;
+namespace Lufox\LfBeEmailConfirm\Service;
 
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
@@ -36,9 +36,9 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  */
 final readonly class EmailChangeConfirmation
 {
-    public const EXTENSION_KEY = 'nr_be_email_confirm';
+    public const EXTENSION_KEY = 'lf_be_email_confirm';
 
-    private const SESSION_KEY = 'tx_nrbeemailconfirm.pending';
+    private const SESSION_KEY = 'tx_lfbeemailconfirm.pending';
 
     private const LIFETIME = 900;
 
@@ -309,7 +309,7 @@ final readonly class EmailChangeConfirmation
      */
     private function consume(RateLimiterFactory $factory, string $userKey): bool
     {
-        $lock = $this->lockFactory->createLocker('nr-be-email-confirm-' . $userKey);
+        $lock = $this->lockFactory->createLocker('lf-be-email-confirm-' . $userKey);
         $lock->acquire();
 
         try {
@@ -354,7 +354,7 @@ final readonly class EmailChangeConfirmation
             ->assign('toNewAddress', $toNewAddress)
             ->assign('username', $this->getUserField($backendUser, 'username'))
             ->assign('validMinutes', intdiv(self::LIFETIME, 60))
-            ->setTemplate('NrBeEmailConfirm/ConfirmationCode');
+            ->setTemplate('LfBeEmailConfirm/ConfirmationCode');
     }
 
     private function createEmail(ServerRequestInterface $request): FluidEmail

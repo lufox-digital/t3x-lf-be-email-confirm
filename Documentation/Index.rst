@@ -15,10 +15,10 @@ Backend email change confirmation
     :class: no-border
 
 :Extension key:
-    nr_be_email_confirm
+    lf_be_email_confirm
 
 :Package name:
-    netresearch/nr-be-email-confirm
+    lufox/lf-be-email-confirm
 
 :Version:
     |release|

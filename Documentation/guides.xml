@@ -10,12 +10,12 @@
         default-code-language="php">
 
     <extension class="\T3Docs\Typo3DocsTheme\DependencyInjection\Typo3DocsThemeExtension"
-               interlink-shortcode="netresearch/nr-be-email-confirm"
-               project-home="https://github.com/lufox-digital/t3x-nr-be-email-confirm"
-               project-contact="https://github.com/lufox-digital/t3x-nr-be-email-confirm/issues"
-               project-repository="https://github.com/lufox-digital/t3x-nr-be-email-confirm"
-               project-issues="https://github.com/lufox-digital/t3x-nr-be-email-confirm/issues"
-               edit-on-github="lufox-digital/t3x-nr-be-email-confirm"
+               interlink-shortcode="lufox/lf-be-email-confirm"
+               project-home="https://github.com/lufox-digital/t3x-lf-be-email-confirm"
+               project-contact="https://github.com/lufox-digital/t3x-lf-be-email-confirm/issues"
+               project-repository="https://github.com/lufox-digital/t3x-lf-be-email-confirm"
+               project-issues="https://github.com/lufox-digital/t3x-lf-be-email-confirm/issues"
+               edit-on-github="lufox-digital/t3x-lf-be-email-confirm"
                edit-on-github-branch="main"
                edit-on-github-directory="Documentation"/>
 

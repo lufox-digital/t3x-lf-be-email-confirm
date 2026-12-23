@@ -7,4 +7,4 @@ import DocumentService from '@typo3/core/document-service.js';
 
 // The attribute "autofocus" has no effect in the backend frame
 await DocumentService.ready();
-document.querySelector('[data-nr-be-email-confirm-focus]')?.focus();
+document.querySelector('[data-lf-be-email-confirm-focus]')?.focus();

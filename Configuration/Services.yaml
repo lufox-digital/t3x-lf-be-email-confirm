@@ -4,42 +4,42 @@ services:
     autoconfigure: true
     public: false
 
-  Netresearch\NrBeEmailConfirm\:
+  Lufox\LfBeEmailConfirm\:
     resource: '../Classes/*'
 
-  Netresearch\NrBeEmailConfirm\Hook\SetupModuleEmailChangeHook:
+  Lufox\LfBeEmailConfirm\Hook\SetupModuleEmailChangeHook:
     public: true
 
-  Netresearch\NrBeEmailConfirm\Controller\EmailChangeConfirmationController:
+  Lufox\LfBeEmailConfirm\Controller\EmailChangeConfirmationController:
     public: true
 
-  nrBeEmailConfirm.requestRateLimiterFactory:
+  lfBeEmailConfirm.requestRateLimiterFactory:
     class: Symfony\Component\RateLimiter\RateLimiterFactory
     arguments:
       $config:
-        id: 'nr-be-email-confirm-request'
+        id: 'lf-be-email-confirm-request'
         policy: 'sliding_window'
         limit: 3
         interval: '1 hour'
       $storage: '@TYPO3\CMS\Core\RateLimiter\Storage\CachingFrameworkStorage'
 
-  nrBeEmailConfirm.failureRateLimiterFactory:
+  lfBeEmailConfirm.failureRateLimiterFactory:
     class: Symfony\Component\RateLimiter\RateLimiterFactory
     arguments:
       $config:
-        id: 'nr-be-email-confirm-failure'
+        id: 'lf-be-email-confirm-failure'
         policy: 'sliding_window'
         limit: 5
         interval: '1 hour'
       $storage: '@TYPO3\CMS\Core\RateLimiter\Storage\CachingFrameworkStorage'
 
-  Netresearch\NrBeEmailConfirm\Service\EmailChangeConfirmation:
+  Lufox\LfBeEmailConfirm\Service\EmailChangeConfirmation:
     public: true
     arguments:
-      $requestRateLimiterFactory: '@nrBeEmailConfirm.requestRateLimiterFactory'
-      $failureRateLimiterFactory: '@nrBeEmailConfirm.failureRateLimiterFactory'
+      $requestRateLimiterFactory: '@lfBeEmailConfirm.requestRateLimiterFactory'
+      $failureRateLimiterFactory: '@lfBeEmailConfirm.failureRateLimiterFactory'
 
-  Netresearch\NrBeEmailConfirm\EventListener\AddConfirmationButtonToSetupModule:
+  Lufox\LfBeEmailConfirm\EventListener\AddConfirmationButtonToSetupModule:
     tags:
       - name: event.listener
-        identifier: 'nr-be-email-confirm/setup-module-button'
+        identifier: 'lf-be-email-confirm/setup-module-button'

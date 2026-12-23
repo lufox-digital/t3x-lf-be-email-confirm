@@ -7,10 +7,10 @@
 
 declare(strict_types=1);
 
-use Netresearch\NrBeEmailConfirm\Controller\EmailChangeConfirmationController;
+use Lufox\LfBeEmailConfirm\Controller\EmailChangeConfirmationController;
 
 return [
-    'nr_be_email_confirm' => [
+    'lf_be_email_confirm' => [
         'path'   => '/user/email-change/confirm',
         'target' => EmailChangeConfirmationController::class . '::handleRequest',
     ],

@@ -1,5 +1,5 @@
 {
-    "name": "netresearch/nr-be-email-confirm",
+    "name": "lufox/lf-be-email-confirm",
     "description": "Backend email change confirmation - Backend users confirm a change of their own email address with the password and two codes, one sent to the current and one to the new address. Administrators can forbid the change.",
     "license": "GPL-2.0-or-later",
     "type": "typo3-cms-extension",
@@ -17,10 +17,10 @@
             "role": "Developer"
         }
     ],
-    "homepage": "https://github.com/lufox-digital/t3x-nr-be-email-confirm",
+    "homepage": "https://github.com/lufox-digital/t3x-lf-be-email-confirm",
     "support": {
-        "issues": "https://github.com/lufox-digital/t3x-nr-be-email-confirm/issues",
-        "source": "https://github.com/lufox-digital/t3x-nr-be-email-confirm"
+        "issues": "https://github.com/lufox-digital/t3x-lf-be-email-confirm/issues",
+        "source": "https://github.com/lufox-digital/t3x-lf-be-email-confirm"
     },
     "require": {
         "php": "^8.2",
@@ -44,12 +44,12 @@
     },
     "autoload": {
         "psr-4": {
-            "Netresearch\\NrBeEmailConfirm\\": "Classes/"
+            "Lufox\\LfBeEmailConfirm\\": "Classes/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Netresearch\\NrBeEmailConfirm\\Tests\\": "Tests/"
+            "Lufox\\LfBeEmailConfirm\\Tests\\": "Tests/"
         }
     },
     "config": {
@@ -67,7 +67,7 @@
     },
     "extra": {
         "typo3/cms": {
-            "extension-key": "nr_be_email_confirm",
+            "extension-key": "lf_be_email_confirm",
             "version": "0.1.0",
             "web-dir": ".Build/Web",
             "Package": {

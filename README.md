@@ -7,20 +7,20 @@ to the new address. Administrators can forbid users to change their own address.
 
 | Key | Value |
 |-----|-------|
-| Extension key | `nr_be_email_confirm` |
-| Composer package | `netresearch/nr-be-email-confirm` |
+| Extension key | `lf_be_email_confirm` |
+| Composer package | `lufox/lf-be-email-confirm` |
 | TYPO3 | ^13.4.13 \|\| ^14.3 |
 | PHP | ^8.2 |
 | License | GPL-2.0-or-later |
 
 The manual describes every step, the limits and what administrators should know:
-[docs.typo3.org](https://docs.typo3.org/p/netresearch/nr-be-email-confirm/main/en-us/)
+[docs.typo3.org](https://docs.typo3.org/p/lufox/lf-be-email-confirm/main/en-us/)
 (source in [`Documentation/`](Documentation/Index.rst)).
 
 ## Installation
 
 ```bash
-composer require netresearch/nr-be-email-confirm
+composer require lufox/lf-be-email-confirm
 ```
 
 The backend must be able to send emails (`$GLOBALS['TYPO3_CONF_VARS']['MAIL']`).

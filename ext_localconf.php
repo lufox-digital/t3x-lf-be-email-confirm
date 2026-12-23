@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-use Netresearch\NrBeEmailConfirm\Hook\SetupModuleEmailChangeHook;
+use Lufox\LfBeEmailConfirm\Hook\SetupModuleEmailChangeHook;
 
 defined('TYPO3') or exit;
 
@@ -15,4 +15,4 @@ $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['ext/setup/mod/index.php']['modifyUser
     = SetupModuleEmailChangeHook::class . '->modifyUserDataBeforeSave';
 
 $GLOBALS['TYPO3_CONF_VARS']['MAIL']['templateRootPaths'][1797750000]
-    = 'EXT:nr_be_email_confirm/Resources/Private/Templates/Email/';
+    = 'EXT:lf_be_email_confirm/Resources/Private/Templates/Email/';
