@@ -158,9 +158,10 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertSame(200, $response->getStatusCode());
         self::assertStringContainsString('A confirmation code is wrong', $html);
         self::assertStringContainsString('name="currentCode"', $html);
-        // The field for the current address comes first, so it gets the focus
-        self::assertSame(1, substr_count($html, 'autofocus'));
-        self::assertMatchesRegularExpression('/name="currentCode"[^>]*autofocus/', $html);
+        // The field for the current address comes first, so the JavaScript module gives it the focus
+        self::assertSame(1, substr_count($html, 'data-nr-be-email-confirm-focus'));
+        self::assertMatchesRegularExpression('/name="currentCode"[^>]*data-nr-be-email-confirm-focus/', $html);
+        self::assertMatchesRegularExpression('/<script[^>]*src="[^"]*focus-code-field\.js/', $html);
         self::assertStringContainsString('new@example.com', $html);
         self::assertStringContainsString('maxlength="6"', $html);
         self::assertStringNotContainsString('pattern=', $html);
@@ -652,7 +653,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertSame(0, $this->getPendingSession()['attempts'] ?? null);
         self::assertStringContainsString('Enter it to store this email address', $confirmationPage);
         self::assertStringNotContainsString('name="currentCode"', $confirmationPage);
-        self::assertMatchesRegularExpression('/name="code"[^>]*autofocus/', $confirmationPage);
+        self::assertMatchesRegularExpression('/name="code"[^>]*data-nr-be-email-confirm-focus/', $confirmationPage);
     }
 
     #[Test]

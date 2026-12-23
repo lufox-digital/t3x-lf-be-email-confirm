@@ -28,7 +28,7 @@
                     maxlength="6"
                     autocomplete="off"
                     aria-required="true"
-                    autofocus
+                    data-nr-be-email-confirm-focus
                 />
             </div>
         </f:if>
@@ -48,7 +48,7 @@
                 maxlength="6"
                 autocomplete="one-time-code"
                 aria-required="true"
-                {f:if(condition: twoCodes, else: 'autofocus')}
+                {f:if(condition: twoCodes, else: 'data-nr-be-email-confirm-focus')}
             />
         </div>
         <div class="form-group">

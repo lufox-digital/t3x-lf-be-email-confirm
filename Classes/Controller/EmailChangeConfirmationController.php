@@ -22,6 +22,7 @@ use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\FormProtection\FormProtectionFactory;
 use TYPO3\CMS\Core\Http\RedirectResponse;
+use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 
 /**
@@ -44,6 +45,7 @@ final readonly class EmailChangeConfirmationController
         private StepUpAuthentication $stepUpAuthentication,
         private HeaderLinkFactory $headerLinkFactory,
         private ModuleProvider $moduleProvider,
+        private PageRenderer $pageRenderer,
     ) {}
 
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
@@ -113,6 +115,7 @@ final readonly class EmailChangeConfirmationController
             $request->withAttribute('module', $this->moduleProvider->getModule('user_setup', $backendUser)),
         );
         $moduleTemplate->setTitle($this->messages->translate('confirm.title'));
+        $this->pageRenderer->loadJavaScriptModule('@netresearch/nr-be-email-confirm/focus-code-field.js');
         $buttonBar = $moduleTemplate->getDocHeaderComponent()->getButtonBar();
         $buttonBar->addButton($this->headerLinkFactory->create(
             $buttonBar,
