@@ -176,8 +176,8 @@ final readonly class EmailChangeConfirmation
 
     /**
      * Checks the codes against the pending change. Correct codes store the new
-     * address in be_users.email of the given user. $currentAddressCode is ignored
-     * when the user had no address.
+     * address in be_users.email of the given user, unless the address was changed
+     * in the meantime. $currentAddressCode is ignored when the user had no address.
      */
     public function confirm(BackendUserAuthentication $backendUser, string $currentAddressCode, string $newAddressCode): ConfirmationOutcome
     {
@@ -197,9 +197,8 @@ final readonly class EmailChangeConfirmation
 
         if (hash_equals($pending['hmac'], $this->createHmac($backendUser, $pending['email'], $codes))) {
             $this->cancel($backendUser);
-            $this->storeEmailAddress($backendUser, $pending['email']);
 
-            return ConfirmationOutcome::Confirmed;
+            return $this->storeEmailAddress($backendUser, $pending['email']) ? ConfirmationOutcome::Confirmed : ConfirmationOutcome::Ended;
         }
 
         ++$pending['attempts'];
@@ -230,25 +229,34 @@ final readonly class EmailChangeConfirmation
         return $this->getUserField($backendUser, 'email');
     }
 
-    private function storeEmailAddress(BackendUserAuthentication $backendUser, string $emailAddress): void
+    /**
+     * Replaces the address that the user had at the start of the request. Returns false when
+     * the record holds another address by now. The new address always differs from the replaced
+     * one, so also a database that counts only changed rows reports one row.
+     */
+    private function storeEmailAddress(BackendUserAuthentication $backendUser, string $emailAddress): bool
     {
         $uid = $this->getUserId($backendUser);
 
-        if ($uid <= 0) {
-            return;
+        if ($uid <= 0 || !is_array($backendUser->user)) {
+            return false;
         }
 
-        $this->connectionPool
+        $affectedRows = $this->connectionPool
             ->getConnectionForTable('be_users')
-            ->update('be_users', ['email' => $emailAddress], ['uid' => $uid]);
+            ->update('be_users', ['email' => $emailAddress], ['uid' => $uid, 'email' => $backendUser->user['email'] ?? null]);
 
-        if (is_array($backendUser->user)) {
-            $backendUser->user['email'] = $emailAddress;
+        if ($affectedRows === 0) {
+            return false;
         }
+
+        $backendUser->user['email'] = $emailAddress;
 
         $this->logger->info('Backend user {username} confirmed a new email address', [
             'username' => $this->getUserField($backendUser, 'username'),
         ]);
+
+        return true;
     }
 
     /**

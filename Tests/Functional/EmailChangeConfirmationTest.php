@@ -189,6 +189,24 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function addressChangedDuringTheConfirmationIsNotOverwritten(): void
+    {
+        $this->logIn(self::EDITOR);
+        $this->submitSetupModule('new@example.com');
+        // The logged-in user still holds the address from the start of the request
+        $this->getConnectionPool()
+            ->getConnectionForTable('be_users')
+            ->update('be_users', ['email' => 'admin-set@example.com'], ['uid' => self::EDITOR]);
+        $response = $this->submitConfirmation($this->getCodes());
+
+        self::assertSame(303, $response->getStatusCode());
+        self::assertSame('admin-set@example.com', $this->getStoredEmailAddress(self::EDITOR));
+        self::assertNull($this->getPendingSession());
+        self::assertStringContainsString('The change of your email address ended', $this->getQueuedFlashMessages());
+        self::assertStringNotContainsString('Your email address was changed', $this->getQueuedFlashMessages());
+    }
+
+    #[Test]
     public function wrongCodeDoesNotStoreTheNewAddress(): void
     {
         $this->logIn(self::EDITOR);
