@@ -659,14 +659,54 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     {
         $this->logIn(self::EDITOR);
         $this->submitSetupModule('new@example.com');
-        $pending = $this->getPendingSession();
-        self::assertIsArray($pending);
-        $pending['expires'] = time() - 1;
-        $this->getBackendUser()->setAndSaveSessionData('tx_nrbeemailconfirm.pending', $pending);
+        $this->expirePendingChange();
         $this->submitConfirmation($this->getCodes());
 
         self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
         self::assertNull($this->getPendingSession());
+    }
+
+    #[Test]
+    public function codesOfAnExpiredChangeReportTheEndWithoutPasswordDialog(): void
+    {
+        $this->logIn(self::EDITOR);
+        $this->submitSetupModule('new@example.com');
+        $codes = $this->getCodes();
+        $this->expirePendingChange();
+        $this->get(SudoModeInterceptor::class)->currentRequest = $this->createRequest(EmailChangeConfirmationController::ROUTE, 'POST');
+
+        try {
+            $response = $this->submitConfirmation($codes);
+        } finally {
+            $this->get(SudoModeInterceptor::class)->currentRequest = null;
+        }
+
+        self::assertSame(303, $response->getStatusCode());
+        self::assertStringContainsString('The change of your email address ended', $this->getQueuedFlashMessages());
+    }
+
+    #[Test]
+    public function confirmWithoutCodesReportsThatTheChangeEnded(): void
+    {
+        $this->logIn(self::EDITOR);
+        $this->submitSetupModule('new@example.com');
+        $this->expirePendingChange();
+        $response = $this->submitConfirmation(['currentCode' => '', 'code' => '']);
+
+        self::assertSame(303, $response->getStatusCode());
+        self::assertStringContainsString('The change of your email address ended', $this->getQueuedFlashMessages());
+        self::assertStringNotContainsString('Enter the code', $this->getQueuedFlashMessages());
+    }
+
+    #[Test]
+    public function confirmationPageWithoutARequestedChangeReportsThatNothingWaits(): void
+    {
+        $this->logIn(self::EDITOR);
+        $response = $this->openConfirmationPage();
+
+        self::assertSame(303, $response->getStatusCode());
+        self::assertStringContainsString('No change of your email address waits for confirmation', $this->getQueuedFlashMessages());
+        self::assertStringNotContainsString('ended', $this->getQueuedFlashMessages());
     }
 
     #[Test]
@@ -727,6 +767,14 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertIsArray($backendUser->user);
         $backendUser->user['TSconfig'] = 'setup.fields.email.disabled = 1';
         $backendUser->fetchGroupData();
+    }
+
+    private function expirePendingChange(): void
+    {
+        $pending = $this->getPendingSession();
+        self::assertIsArray($pending);
+        $pending['expires'] = time() - 1;
+        $this->getBackendUser()->setAndSaveSessionData('tx_nrbeemailconfirm.pending', $pending);
     }
 
     private function openSetupModule(): string

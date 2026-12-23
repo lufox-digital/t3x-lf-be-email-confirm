@@ -56,10 +56,15 @@ final readonly class EmailChangeConfirmationController
             return $this->redirectToUserSettings();
         }
 
+        $changeWasRequested  = $this->emailChangeConfirmation->hasRequestedChange($backendUser);
         $pendingEmailAddress = $this->emailChangeConfirmation->getPendingEmailAddress($backendUser);
 
         if ($pendingEmailAddress === null) {
-            $this->messages->add('confirm.nothingPending', ContextualFeedbackSeverity::INFO, true);
+            if ($changeWasRequested) {
+                $this->messages->add('confirm.ended', ContextualFeedbackSeverity::ERROR, true);
+            } else {
+                $this->messages->add('confirm.nothingPending', ContextualFeedbackSeverity::INFO, true);
+            }
 
             return $this->redirectToUserSettings();
         }

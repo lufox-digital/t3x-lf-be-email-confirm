@@ -64,7 +64,7 @@
         <source>Enter the code from each email. Your email address was not changed.</source>
       </trans-unit>
       <trans-unit id="confirm.ended">
-        <source>The change of your email address ended. Your email address was not changed.</source>
+        <source>The change of your email address ended before it was confirmed. Its codes are no longer valid.</source>
       </trans-unit>
       <trans-unit id="confirm.disallowed">
         <source>The change of your email address ended before it was confirmed. You cannot change your email address yourself. Ask an administrator to change it.</source>
