@@ -74,7 +74,7 @@ users to change their own address.
 
     ..  card:: :ref:`For administrators <administration>`
 
-        Mail server, limits, accounts without an address, switch-user mode and
+        Mail server, limits, changing the address of a user, switch-user mode and
         log messages.
 
     ..  card:: :ref:`Known limits <known-limits>`
