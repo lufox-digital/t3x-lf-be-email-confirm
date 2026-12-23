@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  merge_group:
+  schedule:
+    - cron: '0 6 * * 1'
+
+# A new push to a pull request cancels the run for the push before it; every
+# other run gets a group of its own through github.run_id.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: lufox-digital/typo3-ci-workflows/.github/workflows/ci.yml@main
+    permissions:
+      contents: read
+    with:
+      php-versions: '["8.2", "8.3", "8.4", "8.5"]'
+      typo3-versions: '["^13.4.13", "^14.3"]'
+      typo3-packages: '["typo3/cms-core", "typo3/cms-backend", "typo3/cms-fluid", "typo3/cms-setup"]'
+      run-functional-tests: true
+      # No Rector configuration and no unit test suite in this extension.
+      run-rector: false
+      run-unit-tests: false
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}

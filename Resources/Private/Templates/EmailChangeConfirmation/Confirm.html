@@ -1,0 +1,73 @@
+<html
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    data-namespace-typo3-fluid="true"
+>
+<f:layout name="Module" />
+
+<f:section name="Content">
+    <h1><f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.title" /></h1>
+    <p>
+        <f:if condition="{twoCodes}">
+            <f:then><f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.text" arguments="{0: pendingEmailAddress}" /></f:then>
+            <f:else><f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.text.firstAddress" arguments="{0: pendingEmailAddress}" /></f:else>
+        </f:if>
+    </p>
+    <f:if condition="{error}">
+        <div id="nr-be-email-confirm-error">
+            <f:be.infobox title="{errorTitle}" state="{errorState}">{error}</f:be.infobox>
+        </div>
+    </f:if>
+    <form action="{actionUri}" method="post" id="nr-be-email-confirm-form">
+        <input type="hidden" name="formToken" value="{formToken}" />
+        <f:if condition="{twoCodes}">
+            <div class="form-group{f:if(condition: error, then: ' has-error')}">
+                <label class="form-label" for="nr-be-email-confirm-current-code">
+                    <f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.code.current" />
+                </label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="nr-be-email-confirm-current-code"
+                    name="currentCode"
+                    inputmode="numeric"
+                    maxlength="6"
+                    autocomplete="off"
+                    aria-required="true"
+                    aria-invalid="{f:if(condition: error, then: 'true', else: 'false')}"
+                    <f:if condition="{error}">aria-describedby="nr-be-email-confirm-error"</f:if>
+                    data-nr-be-email-confirm-focus
+                />
+            </div>
+        </f:if>
+        <div class="form-group{f:if(condition: error, then: ' has-error')}">
+            <label class="form-label" for="nr-be-email-confirm-code">
+                <f:if condition="{twoCodes}">
+                    <f:then><f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.code.new" /></f:then>
+                    <f:else><f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.code" /></f:else>
+                </f:if>
+            </label>
+            <input
+                type="text"
+                class="form-control"
+                id="nr-be-email-confirm-code"
+                name="code"
+                inputmode="numeric"
+                maxlength="6"
+                autocomplete="one-time-code"
+                aria-required="true"
+                aria-invalid="{f:if(condition: error, then: 'true', else: 'false')}"
+                <f:if condition="{error}">aria-describedby="nr-be-email-confirm-error"</f:if>
+                {f:if(condition: twoCodes, else: 'data-nr-be-email-confirm-focus')}
+            />
+        </div>
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary" name="confirm" value="1">
+                <f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.submit" />
+            </button>
+            <button type="submit" class="btn btn-default" name="cancel" value="1" formnovalidate>
+                <f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.cancel" />
+            </button>
+        </div>
+    </form>
+</f:section>
+</html>

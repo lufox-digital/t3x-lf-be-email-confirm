@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="en" datatype="plaintext" original="EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf" date="2026-12-20T00:00:00Z" product-name="nr_be_email_confirm">
+    <header/>
+    <body>
+      <trans-unit id="title">
+        <source>Email address</source>
+      </trans-unit>
+      <trans-unit id="change.requested">
+        <source>Confirmation codes were sent to your current and to the new email address. Your email address changes after you enter both codes on the confirmation page. Open it with the button &quot;Confirm new email address&quot; in the module header. Until then, your current email address stays in use.</source>
+      </trans-unit>
+      <trans-unit id="change.requested.firstAddress">
+        <source>A confirmation code was sent to the new email address. The address is stored after you enter the code on the confirmation page. Open it with the button &quot;Confirm new email address&quot; in the module header.</source>
+      </trans-unit>
+      <trans-unit id="change.rateLimited">
+        <source>Too many confirmation codes were requested or entered. Your email address was not changed. Try again in one hour, or ask an administrator.</source>
+      </trans-unit>
+      <trans-unit id="change.mailFailed">
+        <source>At least one confirmation email could not be sent. Your email address was not changed. Codes that you have received are not valid. Ask an administrator for help.</source>
+      </trans-unit>
+      <trans-unit id="change.disallowed">
+        <source>You cannot change your email address yourself. Ask an administrator to change it.</source>
+      </trans-unit>
+      <trans-unit id="change.invalidAddress">
+        <source>The new email address is not valid. Your email address was not changed.</source>
+      </trans-unit>
+      <trans-unit id="change.removalNotAllowed">
+        <source>You cannot remove your email address in the user settings. An administrator can remove it in the backend user record.</source>
+      </trans-unit>
+      <trans-unit id="button.confirm">
+        <source>Confirm new email address</source>
+      </trans-unit>
+      <trans-unit id="confirm.title">
+        <source>Confirm your new email address</source>
+      </trans-unit>
+      <trans-unit id="confirm.text">
+        <source>Confirmation codes were sent to your current and to the new email address. Enter both to change your email address to &quot;%s&quot;.</source>
+      </trans-unit>
+      <trans-unit id="confirm.text.firstAddress">
+        <source>A confirmation code was sent to &quot;%s&quot;. Enter it to store this email address.</source>
+      </trans-unit>
+      <trans-unit id="confirm.code">
+        <source>Confirmation code</source>
+      </trans-unit>
+      <trans-unit id="confirm.code.current">
+        <source>Code from your current email address</source>
+      </trans-unit>
+      <trans-unit id="confirm.code.new">
+        <source>Code from the new email address</source>
+      </trans-unit>
+      <trans-unit id="confirm.submit">
+        <source>Confirm</source>
+      </trans-unit>
+      <trans-unit id="confirm.cancel">
+        <source>Cancel the change</source>
+      </trans-unit>
+      <trans-unit id="confirm.confirmed">
+        <source>Your email address was changed.</source>
+      </trans-unit>
+      <trans-unit id="confirm.cancelled">
+        <source>The change of your email address was cancelled.</source>
+      </trans-unit>
+      <trans-unit id="confirm.wrongCode">
+        <source>The confirmation code is wrong. Your email address was not changed. Enter the code again.</source>
+      </trans-unit>
+      <trans-unit id="confirm.wrongCode.twoCodes">
+        <source>At least one confirmation code is wrong. Your email address was not changed. Enter both codes again.</source>
+      </trans-unit>
+      <trans-unit id="confirm.codeMissing">
+        <source>Enter the code from each email. Your email address was not changed.</source>
+      </trans-unit>
+      <trans-unit id="confirm.ended">
+        <source>The change of your email address ended before it was confirmed. Its codes are no longer valid.</source>
+      </trans-unit>
+      <trans-unit id="confirm.disallowed">
+        <source>The change of your email address ended before it was confirmed. You cannot change your email address yourself. Ask an administrator to change it.</source>
+      </trans-unit>
+      <trans-unit id="confirm.rateLimited">
+        <source>Too many confirmation codes were entered. The change of your email address ended before it was confirmed. Try again in one hour, or ask an administrator.</source>
+      </trans-unit>
+      <trans-unit id="confirm.nothingPending">
+        <source>No change of your email address waits for confirmation. A code is valid for 15 minutes.</source>
+      </trans-unit>
+      <trans-unit id="confirm.invalidForm">
+        <source>The form expired. Enter the code from each email again.</source>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

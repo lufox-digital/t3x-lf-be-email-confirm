@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Lufox Digital GmbH
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+includes:
+    - ../.Build/vendor/netresearch/typo3-ci-workflows/config/phpstan/phpstan.neon
+
+parameters:
+    level: 10
+    paths:
+        - %currentWorkingDirectory%/Classes
+        - %currentWorkingDirectory%/Tests/Functional
+    tmpDir: %currentWorkingDirectory%/.Build/var/phpstan
+
+    ignoreErrors:
+        # The backend route attribute is not declared for phpstan-typo3.
+        -
+            identifier: phpstanTypo3.requestAttributeValidation
+            path: %currentWorkingDirectory%/Classes/EventListener/AddConfirmationButtonToSetupModule.php
+            reportUnmatched: false
+        # ComponentFactory and TemplatedEmailFactory exist on TYPO3 v14 only; the
+        # make* button API is deprecated there. Each entry applies to one version.
+        -
+            message: '#Call to deprecated method makeLinkButton\(\)#'
+            path: %currentWorkingDirectory%/Classes/Utility/HeaderLinkFactory.php
+            reportUnmatched: false
+        -
+            message: '#should return TYPO3\\CMS\\Backend\\Template\\Components\\Buttons\\LinkButton but returns mixed#'
+            path: %currentWorkingDirectory%/Classes/Utility/HeaderLinkFactory.php
+            reportUnmatched: false
+        -
+            message: '#should return TYPO3\\CMS\\Core\\Mail\\FluidEmail but returns mixed#'
+            path: %currentWorkingDirectory%/Classes/Service/EmailChangeConfirmation.php
+            reportUnmatched: false
