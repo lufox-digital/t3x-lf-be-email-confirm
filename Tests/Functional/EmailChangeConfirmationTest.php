@@ -454,6 +454,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
 
         self::assertSame(2, $this->countSentMails());
         self::assertNull($this->getPendingSession());
+        self::assertStringContainsString('Too many confirmation codes were requested or entered.', $html);
         self::assertStringContainsString('Try again in one hour', $html);
     }
 
@@ -499,6 +500,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
 
         self::assertSame(6, $this->countSentMails());
         self::assertSame('c@example.com', $this->getPendingSession()['email'] ?? null);
+        self::assertStringContainsString('Too many confirmation codes were requested or entered.', $html);
         self::assertStringContainsString('Try again in one hour', $html);
     }
 
@@ -607,6 +609,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertSame(1, preg_match('/<a\b[^>]*href="([^"]*module\/user\/setup[^"]*)"[^>]*title="Go back"/', $html));
         self::assertSame(2, substr_count($html, 'aria-invalid="false"'));
         self::assertStringNotContainsString('aria-describedby', $html);
+        self::assertStringNotContainsString('has-error', $html);
         self::assertStringNotContainsString('nr-be-email-confirm-error', $html);
         self::assertSame(1, preg_match('/<button[^>]*name="cancel"[^>]*>\s*Cancel the change\s*<\/button>/', $html));
 
@@ -874,6 +877,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     {
         self::assertSame(1, substr_count($html, 'id="nr-be-email-confirm-error"'));
         self::assertSame(count($names), substr_count($html, 'aria-invalid="true"'));
+        self::assertSame(count($names), substr_count($html, 'class="form-group has-error"'));
 
         foreach ($names as $name) {
             self::assertMatchesRegularExpression(

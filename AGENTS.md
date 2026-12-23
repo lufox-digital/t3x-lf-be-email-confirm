@@ -71,6 +71,11 @@ in the class-alias-loader plugin. Never commit the changed constraints.
 | Static analysis | `composer ci:test:php:phpstan` |
 | Functional tests | `typo3DatabaseDriver=pdo_sqlite composer ci:test:php:functional` |
 
+The functional tests check that the first code field is marked for the focus and that the
+JavaScript module is loaded, not the focus itself. After a change of the template or of
+`focus-code-field.js`, open the confirmation page in the backend on 13.4 and 14.3 and check that
+the first code field has the focus, also after a wrong code.
+
 Container example: `docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:$PWD" -w "$PWD"
 -e typo3DatabaseDriver=pdo_sqlite ghcr.io/typo3/core-testing-php84:latest
 .Build/bin/phpunit -c Build/phpunit.functional.xml`.
