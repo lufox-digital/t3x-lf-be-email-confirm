@@ -32,7 +32,9 @@ included.
 - `declare(strict_types=1)` in all PHP files except `ext_emconf.php`.
 - PHPStan level 10, php-cs-fixer with the shared config of `netresearch/typo3-ci-workflows`.
 - Do not commit `composer.lock`.
-- Never store a new email address from the user settings without a confirmed code.
+- Never store a new email address from the user settings without a confirmed code. One
+  exception is intended: an administrator in switch-user mode stores the address directly,
+  because an administrator can change it in the backend user record anyway.
 - Never touch DataHandler writes outside the user settings module.
 
 ## Code map

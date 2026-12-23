@@ -64,7 +64,8 @@ change that waits for its codes ends when the user opens "User Settings" or the
 confirmation page.
 
 - Whole installation: extension configuration `disallowEmailChange`
-  (Admin Tools > Settings > Extension Configuration, default off).
+  (TYPO3 14.3: System > Settings > Extension Configuration, TYPO3 13.4:
+  Admin Tools > Settings > Extension Configuration, default off).
 - Single users or groups: User TSconfig
 
   ```typoscript
@@ -72,7 +73,7 @@ confirmation page.
   ```
 
 Administrators still change the address of any user in the backend user record
-(List module, record editing). The extension does not change that path. An
+(module "Records" on TYPO3 14.3, "List" on 13.4). The extension does not change that path. An
 administrator who switched to another user changes the address in the user
 settings directly, without codes.
 
