@@ -91,7 +91,6 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertStringContainsString('Change your password', $currentAddressMail);
         self::assertStringContainsString('If you do not know this account, ignore this email', $newAddressMail);
         self::assertMatchesRegularExpression('/^To: new@example\.com\r?$/m', $newAddressMail);
-        self::assertNotSame($this->getCodes()['currentCode'], $this->getCodes()['code']);
         self::assertStringContainsString('Confirmation codes were sent to your current and to the new email address', $html);
         self::assertStringContainsString('user/email-change/confirm', $html);
     }
@@ -291,7 +290,14 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     {
         $this->logIn(self::EDITOR);
         $this->submitSetupModule('new@example.com');
+
+        // Two random codes can be equal; a new request then sends other codes
+        for ($request = 1; $request < 3 && $this->getCodes()['currentCode'] === $this->getCodes()['code']; ++$request) {
+            $this->submitSetupModule('new@example.com');
+        }
+
         $codes = $this->getCodes();
+        self::assertNotSame($codes['currentCode'], $codes['code']);
         $this->submitConfirmation(['currentCode' => $codes['code'], 'code' => $codes['currentCode']]);
 
         self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
