@@ -23,6 +23,8 @@ final readonly class Messages
 {
     private const LANGUAGE_FILE = 'LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:';
 
+    private const CORE_LANGUAGE_FILE = 'LLL:EXT:core/Resources/Private/Language/locallang_core.xlf:';
+
     public function __construct(
         private FlashMessageService $flashMessageService,
         private LanguageServiceFactory $languageServiceFactory,
@@ -33,6 +35,14 @@ final readonly class Messages
         $label = $this->getLanguageService()->sL(self::LANGUAGE_FILE . $key);
 
         return $label !== '' ? $label : $key;
+    }
+
+    /**
+     * Returns a label of the TYPO3 Core, which is translated by its language packs.
+     */
+    public function translateCore(string $key): string
+    {
+        return $this->getLanguageService()->sL(self::CORE_LANGUAGE_FILE . $key);
     }
 
     public function add(string $key, ContextualFeedbackSeverity $severity, bool $storeInSession = false): void

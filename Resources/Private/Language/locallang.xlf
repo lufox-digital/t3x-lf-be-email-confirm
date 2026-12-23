@@ -52,7 +52,7 @@
         <source>Confirm</source>
       </trans-unit>
       <trans-unit id="confirm.cancel">
-        <source>Cancel</source>
+        <source>Cancel the change</source>
       </trans-unit>
       <trans-unit id="confirm.confirmed">
         <source>Your email address was changed.</source>

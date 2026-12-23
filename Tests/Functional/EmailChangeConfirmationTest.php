@@ -533,6 +533,21 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function confirmationPageLinksBackToTheUserSettingsAndKeepsThePendingChange(): void
+    {
+        $this->logIn(self::EDITOR);
+        $this->submitSetupModule('new@example.com');
+        $html = (string) $this->openConfirmationPage()->getBody();
+
+        self::assertSame(1, preg_match('/<a\b[^>]*href="([^"]*module\/user\/setup[^"]*)"[^>]*title="Go back"/', $html));
+        self::assertSame(1, preg_match('/<button[^>]*name="cancel"[^>]*>\s*Cancel the change\s*<\/button>/', $html));
+
+        $this->openSetupModule();
+
+        self::assertNotNull($this->getPendingSession());
+    }
+
+    #[Test]
     public function userWithoutAddressConfirmsTheFirstAddressWithCodeSentToIt(): void
     {
         $this->getConnectionPool()

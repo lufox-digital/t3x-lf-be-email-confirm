@@ -35,7 +35,8 @@ The backend must be able to send emails (`$GLOBALS['TYPO3_CONF_VARS']['MAIL']`).
    change of the registered email address.
 4. The module header shows the button "Confirm new email address". It opens a
    confirmation page with the pending address, a field for each code,
-   "Confirm" and "Cancel".
+   "Confirm" and "Cancel the change". "Go back" in the module header returns to
+   "User Settings" and keeps the change pending.
 5. TYPO3 asks for the password again if the earlier entry has expired. Correct
    codes then store the new address in the record of the logged-in user and
    return to "User Settings".

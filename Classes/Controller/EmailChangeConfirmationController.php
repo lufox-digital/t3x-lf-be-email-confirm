@@ -12,6 +12,7 @@ namespace Netresearch\NrBeEmailConfirm\Controller;
 use Netresearch\NrBeEmailConfirm\Service\ConfirmationOutcome;
 use Netresearch\NrBeEmailConfirm\Service\EmailChangeConfirmation;
 use Netresearch\NrBeEmailConfirm\Service\StepUpAuthentication;
+use Netresearch\NrBeEmailConfirm\Utility\HeaderLinkFactory;
 use Netresearch\NrBeEmailConfirm\Utility\Messages;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -40,6 +41,7 @@ final readonly class EmailChangeConfirmationController
         private UriBuilder $uriBuilder,
         private Messages $messages,
         private StepUpAuthentication $stepUpAuthentication,
+        private HeaderLinkFactory $headerLinkFactory,
     ) {}
 
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
@@ -106,12 +108,18 @@ final readonly class EmailChangeConfirmationController
 
         $moduleTemplate = $this->moduleTemplateFactory->create($request);
         $moduleTemplate->setTitle($this->messages->translate('confirm.title'));
+        $buttonBar = $moduleTemplate->getDocHeaderComponent()->getButtonBar();
+        $buttonBar->addButton($this->headerLinkFactory->create(
+            $buttonBar,
+            (string) $this->uriBuilder->buildUriFromRoute('user_setup'),
+            $this->messages->translateCore('labels.goBack'),
+            'actions-view-go-back',
+        ));
         $moduleTemplate->assignMultiple([
             'pendingEmailAddress' => $pendingEmailAddress,
             'twoCodes'            => $this->emailChangeConfirmation->needsTwoCodes($backendUser),
             'formToken'           => $formProtection->generateToken(self::FORM_NAME, self::FORM_ACTION),
             'actionUri'           => (string) $this->uriBuilder->buildUriFromRoute(self::ROUTE),
-            'userSettingsUri'     => (string) $this->uriBuilder->buildUriFromRoute('user_setup'),
         ]);
 
         return $moduleTemplate->renderResponse('EmailChangeConfirmation/Confirm');
