@@ -13,7 +13,7 @@
         <source>A confirmation code was sent to the new email address. The address is stored after you enter the code on the confirmation page. Open it with the button &quot;Confirm new email address&quot; in the module header.</source>
       </trans-unit>
       <trans-unit id="change.rateLimited">
-        <source>Too many confirmation codes were requested or entered wrong. Your email address was not changed. Try again in one hour, or ask an administrator.</source>
+        <source>Too many confirmation codes were requested or entered. Your email address was not changed. Try again in one hour, or ask an administrator.</source>
       </trans-unit>
       <trans-unit id="change.mailFailed">
         <source>The confirmation email could not be sent. Your email address was not changed. Ask an administrator for help.</source>
@@ -70,7 +70,7 @@
         <source>The change of your email address ended before it was confirmed. You cannot change your email address yourself. Ask an administrator to change it.</source>
       </trans-unit>
       <trans-unit id="confirm.rateLimited">
-        <source>Too many confirmation codes were entered wrong. Your email address was not changed. Try again in one hour, or ask an administrator.</source>
+        <source>Too many confirmation codes were entered. Your email address was not changed. Try again in one hour, or ask an administrator.</source>
       </trans-unit>
       <trans-unit id="confirm.nothingPending">
         <source>No change of your email address waits for confirmation. A code is valid for 15 minutes.</source>

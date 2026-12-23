@@ -32,7 +32,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  * process for a change of the registered email address recommends. A user
  * without a current address gets one code at the new address. Two limits per
  * user, kept outside the session, stop guessing: code requests per hour and
- * wrong codes per hour.
+ * code entries per hour.
  */
 final readonly class EmailChangeConfirmation
 {
