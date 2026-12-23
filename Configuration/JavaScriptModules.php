@@ -10,6 +10,6 @@ declare(strict_types=1);
 return [
     'dependencies' => ['core'],
     'imports'      => [
-        '@netresearch/nr-be-email-confirm/' => 'EXT:nr_be_email_confirm/Resources/Public/JavaScript/',
+        '@lufox/lf-be-email-confirm/' => 'EXT:lf_be_email_confirm/Resources/Public/JavaScript/',
     ],
 ];

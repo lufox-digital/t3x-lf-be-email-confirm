@@ -7,12 +7,12 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrBeEmailConfirm\EventListener;
+namespace Lufox\LfBeEmailConfirm\EventListener;
 
-use Netresearch\NrBeEmailConfirm\Controller\EmailChangeConfirmationController;
-use Netresearch\NrBeEmailConfirm\Service\EmailChangeConfirmation;
-use Netresearch\NrBeEmailConfirm\Utility\HeaderLinkFactory;
-use Netresearch\NrBeEmailConfirm\Utility\Messages;
+use Lufox\LfBeEmailConfirm\Controller\EmailChangeConfirmationController;
+use Lufox\LfBeEmailConfirm\Service\EmailChangeConfirmation;
+use Lufox\LfBeEmailConfirm\Utility\HeaderLinkFactory;
+use Lufox\LfBeEmailConfirm\Utility\Messages;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Backend\Template\Components\ButtonBar;

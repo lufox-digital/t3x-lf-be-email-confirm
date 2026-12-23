@@ -7,10 +7,10 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrBeEmailConfirm\Tests\Functional;
+namespace Lufox\LfBeEmailConfirm\Tests\Functional;
 
-use Netresearch\NrBeEmailConfirm\Controller\EmailChangeConfirmationController;
-use Netresearch\NrBeEmailConfirm\Tests\Functional\Fixtures\SecondMailFailsTransport;
+use Lufox\LfBeEmailConfirm\Controller\EmailChangeConfirmationController;
+use Lufox\LfBeEmailConfirm\Tests\Functional\Fixtures\SecondMailFailsTransport;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Http\Message\ResponseInterface;
@@ -53,7 +53,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
 
     private const DISALLOWED_MESSAGE = 'You cannot change your email address yourself';
 
-    protected array $testExtensionsToLoad = ['netresearch/nr-be-email-confirm'];
+    protected array $testExtensionsToLoad = ['lufox/lf-be-email-confirm'];
 
     private ?BackendUserAuthentication $backendUser = null;
 
@@ -217,7 +217,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $this->submitConfirmation($codes);
 
         self::assertSame('admin-set@example.com', $this->getStoredEmailAddress(self::EDITOR));
-        self::assertNull($this->get(\Netresearch\NrBeEmailConfirm\Service\EmailChangeConfirmation::class)->getPendingEmailAddress($GLOBALS['BE_USER']));
+        self::assertNull($this->get(\Lufox\LfBeEmailConfirm\Service\EmailChangeConfirmation::class)->getPendingEmailAddress($GLOBALS['BE_USER']));
     }
 
     #[Test]
@@ -250,8 +250,8 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertStringContainsString('At least one confirmation code is wrong', $html);
         self::assertFieldsAreMarked(['currentCode', 'code'], $html);
         // The field for the current address comes first, so the JavaScript module gives it the focus
-        self::assertSame(1, substr_count($html, 'data-nr-be-email-confirm-focus'));
-        self::assertMatchesRegularExpression('/name="currentCode"[^>]*data-nr-be-email-confirm-focus/', $html);
+        self::assertSame(1, substr_count($html, 'data-lf-be-email-confirm-focus'));
+        self::assertMatchesRegularExpression('/name="currentCode"[^>]*data-lf-be-email-confirm-focus/', $html);
         self::assertMatchesRegularExpression('/<script[^>]*src="[^"]*focus-code-field\.js/', $html);
         self::assertStringContainsString('new@example.com', $html);
         self::assertStringContainsString('maxlength="6"', $html);
@@ -620,7 +620,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     #[Test]
     public function extensionConfigurationDisallowsTheChange(): void
     {
-        $this->setConfigurationValue('EXTENSIONS', 'nr_be_email_confirm', ['disallowEmailChange' => '1']);
+        $this->setConfigurationValue('EXTENSIONS', 'lf_be_email_confirm', ['disallowEmailChange' => '1']);
         $this->logIn(self::EDITOR);
         $html = $this->submitSetupModule('new@example.com');
 
@@ -635,7 +635,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     {
         $this->logIn(self::EDITOR);
         $this->submitSetupModule('new@example.com');
-        $this->setConfigurationValue('EXTENSIONS', 'nr_be_email_confirm', ['disallowEmailChange' => '1']);
+        $this->setConfigurationValue('EXTENSIONS', 'lf_be_email_confirm', ['disallowEmailChange' => '1']);
         $this->submitConfirmation($this->getCodes());
 
         self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
@@ -707,7 +707,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertSame(2, substr_count($html, 'aria-invalid="false"'));
         self::assertStringNotContainsString('aria-describedby', $html);
         self::assertStringNotContainsString('has-error', $html);
-        self::assertStringNotContainsString('nr-be-email-confirm-error', $html);
+        self::assertStringNotContainsString('lf-be-email-confirm-error', $html);
         self::assertSame(1, preg_match('/<button[^>]*name="cancel"[^>]*>\s*Cancel the change\s*<\/button>/', $html));
 
         $this->openSetupModule();
@@ -821,7 +821,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertSame(0, $this->getPendingSession()['attempts'] ?? null);
         self::assertStringContainsString('Enter it to store this email address', $confirmationPage);
         self::assertStringNotContainsString('name="currentCode"', $confirmationPage);
-        self::assertMatchesRegularExpression('/name="code"[^>]*data-nr-be-email-confirm-focus/', $confirmationPage);
+        self::assertMatchesRegularExpression('/name="code"[^>]*data-lf-be-email-confirm-focus/', $confirmationPage);
 
         $wrongCodePage = (string) $this->submitConfirmation($this->getWrongCodes())->getBody();
         self::assertStringContainsString('The confirmation code is wrong', $wrongCodePage);
@@ -972,13 +972,13 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
      */
     private static function assertFieldsAreMarked(array $names, string $html): void
     {
-        self::assertSame(1, substr_count($html, 'id="nr-be-email-confirm-error"'));
+        self::assertSame(1, substr_count($html, 'id="lf-be-email-confirm-error"'));
         self::assertSame(count($names), substr_count($html, 'aria-invalid="true"'));
         self::assertSame(count($names), substr_count($html, 'class="form-group has-error"'));
 
         foreach ($names as $name) {
             self::assertMatchesRegularExpression(
-                '/<input[^>]*name="' . $name . '"[^>]*aria-invalid="true"[^>]*aria-describedby="nr-be-email-confirm-error"/',
+                '/<input[^>]*name="' . $name . '"[^>]*aria-invalid="true"[^>]*aria-describedby="lf-be-email-confirm-error"/',
                 $html,
             );
         }
@@ -1074,7 +1074,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $pending = $this->getPendingSession();
         self::assertIsArray($pending);
         $pending['expires'] = time() - 1;
-        $this->getBackendUser()->setAndSaveSessionData('tx_nrbeemailconfirm.pending', $pending);
+        $this->getBackendUser()->setAndSaveSessionData('tx_lfbeemailconfirm.pending', $pending);
     }
 
     private function openSetupModule(): string
@@ -1140,10 +1140,10 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
      */
     private function submitConfirmation(array $body, ?string $formToken = null): ResponseInterface
     {
-        $request = $this->createRequest('nr_be_email_confirm', 'POST');
+        $request = $this->createRequest('lf_be_email_confirm', 'POST');
         $formToken ??= $this->get(FormProtectionFactory::class)
             ->createFromRequest($request)
-            ->generateToken('nrBeEmailConfirm', 'confirm');
+            ->generateToken('lfBeEmailConfirm', 'confirm');
         $request                  = $request->withParsedBody(['formToken' => $formToken] + $body);
         $GLOBALS['TYPO3_REQUEST'] = $request;
         $controller               = $this->get(EmailChangeConfirmationController::class);
@@ -1185,7 +1185,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
      */
     private function getPendingSession(): ?array
     {
-        $pending = $this->getBackendUser()->getSessionData('tx_nrbeemailconfirm.pending');
+        $pending = $this->getBackendUser()->getSessionData('tx_lfbeemailconfirm.pending');
 
         return is_array($pending) ? $pending : null;
     }
@@ -1218,7 +1218,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
 
     private function getMailboxFile(): string
     {
-        return Environment::getVarPath() . '/nr-be-email-confirm.mbox';
+        return Environment::getVarPath() . '/lf-be-email-confirm.mbox';
     }
 
     private function countSentMails(): int

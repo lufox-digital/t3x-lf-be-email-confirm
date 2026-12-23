@@ -7,75 +7,45 @@ to the new address. Administrators can forbid users to change their own address.
 
 | Key | Value |
 |-----|-------|
-| Extension key | `nr_be_email_confirm` |
-| Composer package | `netresearch/nr-be-email-confirm` |
+| Extension key | `lf_be_email_confirm` |
+| Composer package | `lufox/lf-be-email-confirm` |
 | TYPO3 | ^13.4.13 \|\| ^14.3 |
 | PHP | ^8.2 |
 | License | GPL-2.0-or-later |
 
+The manual describes every step, the limits and what administrators should know:
+[docs.typo3.org](https://docs.typo3.org/p/lufox/lf-be-email-confirm/main/en-us/)
+(source in [`Documentation/`](Documentation/Index.rst)).
+
 ## Installation
 
 ```bash
-composer require netresearch/nr-be-email-confirm
+composer require lufox/lf-be-email-confirm
 ```
 
 The backend must be able to send emails (`$GLOBALS['TYPO3_CONF_VARS']['MAIL']`).
 
-## What the extension does
+## How a change works
 
-### Confirmation of a new address
+1. The user saves a new email address in "User Settings". TYPO3 asks for the
+   password, unless the user entered it recently.
+2. The extension keeps the stored address and sends one 6-digit code to the
+   current address and another to the new address. A user without an address gets
+   one code at the new address.
+3. The button "Confirm new email address" in the module header opens the
+   confirmation page. Correct codes store the new address.
 
-1. The user enters a new email address in "User Settings" and saves.
-2. TYPO3 asks for the password (step-up authentication), unless the user
-   entered it recently. One password dialog also covers a new password that is
-   saved in the same form.
-3. The extension keeps the stored address and sends one 6-digit code to the
-   current address and another to the new address. A user without an address
-   gets one code at the new address. This follows the OWASP process for a
-   change of the registered email address.
-4. The module header shows the button "Confirm new email address". It opens a
-   confirmation page with the pending address, a field for each code,
-   "Confirm" and "Cancel the change". "Go back" in the module header returns to
-   "User Settings" and keeps the change pending.
-5. TYPO3 asks for the password again if the earlier entry has expired. Correct
-   codes then store the new address in the record of the logged-in user and
-   return to "User Settings".
+The codes expire after 15 minutes. Five wrong entries end the change, and the
+requests and code entries of a user are limited per hour.
 
-Limits:
+## Forbid the change of the own address
 
-- The codes expire after 15 minutes.
-- Five wrong entries end the pending change. An entry with one code wrong counts
-  as a wrong entry. An entry with one field empty does not count.
-- Per backend user and independent of the session: about 3 code requests per
-  hour and about 5 code entries per hour. The limits use a sliding window, so
-  a few more requests can pass at the boundary of two windows. When the request limit is reached,
-  no mail goes out, an earlier pending change stays valid and the user is asked
-  to try again in one hour. When the entry limit is reached, the pending change
-  ends.
+- Whole installation: extension configuration `disallowEmailChange`.
+- Single users or groups: User TSconfig `setup.fields.email.disabled = 1`.
 
-The extension rejects the change on the server: the user settings module never
-stores the posted address.
-
-### Forbid the change of the own address
-
-Two switches stop backend users from changing their own email address in
-"User Settings". The extension then rejects every change and shows a message. A
-change that waits for its codes ends when the user opens "User Settings" or the
-confirmation page.
-
-- Whole installation: extension configuration `disallowEmailChange`
-  (TYPO3 14.3: System > Settings > Extension Configuration, TYPO3 13.4:
-  Admin Tools > Settings > Extension Configuration, default off).
-- Single users or groups: User TSconfig
-
-  ```typoscript
-  setup.fields.email.disabled = 1
-  ```
-
-Administrators still change the address of any user in the backend user record
-(module "Records" on TYPO3 14.3, "List" on 13.4). The extension does not change that path. An
-administrator who switched to another user changes the address in the user
-settings directly, without codes.
+Administrators change the address of any user in the backend user record. The
+extension does not take part there. An administrator who switched to another user
+changes the address in the user settings directly, without codes.
 
 ## Development
 

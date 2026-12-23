@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrBeEmailConfirm\Tests\Functional\Fixtures;
+namespace Lufox\LfBeEmailConfirm\Tests\Functional\Fixtures;
 
 use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\Exception\TransportException;

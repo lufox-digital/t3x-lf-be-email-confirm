@@ -7,12 +7,12 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrBeEmailConfirm\Hook;
+namespace Lufox\LfBeEmailConfirm\Hook;
 
-use Netresearch\NrBeEmailConfirm\Service\EmailChangeConfirmation;
-use Netresearch\NrBeEmailConfirm\Service\RequestOutcome;
-use Netresearch\NrBeEmailConfirm\Service\StepUpAuthentication;
-use Netresearch\NrBeEmailConfirm\Utility\Messages;
+use Lufox\LfBeEmailConfirm\Service\EmailChangeConfirmation;
+use Lufox\LfBeEmailConfirm\Service\RequestOutcome;
+use Lufox\LfBeEmailConfirm\Service\StepUpAuthentication;
+use Lufox\LfBeEmailConfirm\Utility\Messages;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;

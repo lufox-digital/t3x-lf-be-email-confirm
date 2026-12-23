@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
-  <file source-language="en" datatype="plaintext" original="EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf" date="2026-12-20T00:00:00Z" product-name="nr_be_email_confirm">
+  <file source-language="en" datatype="plaintext" original="EXT:lf_be_email_confirm/Resources/Private/Language/locallang.xlf" date="2026-12-20T00:00:00Z" product-name="lf_be_email_confirm">
     <header/>
     <body>
       <trans-unit id="title">

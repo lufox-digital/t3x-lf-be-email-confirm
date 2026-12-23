@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Netresearch\NrBeEmailConfirm\Service;
+namespace Lufox\LfBeEmailConfirm\Service;
 
 enum RequestOutcome: string
 {

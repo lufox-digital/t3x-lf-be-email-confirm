@@ -5,7 +5,7 @@
 
 ## Project overview
 
-**nr_be_email_confirm** -- TYPO3 extension: a backend user confirms a change of the own
+**lf_be_email_confirm** -- TYPO3 extension: a backend user confirms a change of the own
 email address in "User Settings" with two codes, one mailed to the current address and one
 to the new address (one code at the new address when there is no address), after the
 TYPO3 password check (step-up). Administrators can forbid the change (extension configuration
@@ -14,14 +14,14 @@ TYPO3 password check (step-up). Administrators can forbid the change (extension 
 | Key | Value |
 |-----|-------|
 | Vendor | Lufox Digital GmbH |
-| Composer | `netresearch/nr-be-email-confirm` |
-| Extension key | `nr_be_email_confirm` |
-| Namespace | `Netresearch\NrBeEmailConfirm` |
+| Composer | `lufox/lf-be-email-confirm` |
+| Extension key | `lf_be_email_confirm` |
+| Namespace | `Lufox\LfBeEmailConfirm` |
 | TYPO3 | ^13.4.13 \|\| ^14.3 |
 | PHP | ^8.2 |
 
 A rename of the extension key touches every hit of
-`grep -rn nr_be_email_confirm --exclude-dir=.Build .`, the backend route name and the tests
+`grep -rn lf_be_email_confirm --exclude-dir=.Build .`, the backend route name and the tests
 included.
 
 ## Global rules
@@ -43,12 +43,13 @@ included.
 Classes/Hook/SetupModuleEmailChangeHook.php     -> hook modifyUserDataBeforeSave of the setup module
 Classes/Service/EmailChangeConfirmation.php     -> pending change, codes, mails, rate limits, storing
 Classes/Service/StepUpAuthentication.php        -> password check (TYPO3 sudo mode, internal API)
-Classes/Controller/EmailChangeConfirmationController.php -> backend route nr_be_email_confirm
+Classes/Controller/EmailChangeConfirmationController.php -> backend route lf_be_email_confirm
 Classes/EventListener/AddConfirmationButtonToSetupModule.php -> docheader button while pending, ends a disallowed change
 Classes/Utility/HeaderLinkFactory.php           -> links in the module header (14.3 and 13.4 API)
 Resources/Public/JavaScript/focus-code-field.js -> focus on the first code field
 Configuration/Services.yaml                     -> DI, rate limiter factories (3 requests/h, 5 codes/h)
 Tests/Functional/                               -> functional suite (sqlite locally)
+Documentation/                                  -> manual for docs.typo3.org (reStructuredText)
 ```
 
 ## Commands
@@ -72,6 +73,16 @@ in the class-alias-loader plugin. Never commit the changed constraints.
 | CGL check / fix | `composer ci:test:php:cgl` / `composer ci:cgl` |
 | Static analysis | `composer ci:test:php:phpstan` |
 | Functional tests | `typo3DatabaseDriver=pdo_sqlite composer ci:test:php:functional` |
+
+Render the manual, which must log no warning, and open `Documentation-GENERATED-temp/Index.html`:
+
+```bash
+docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/project" \
+  ghcr.io/typo3-documentation/render-guides:latest --config=Documentation --no-progress --fail-on-log
+```
+
+A change of the behaviour, the limits or the labels also changes the manual. The screenshots in
+`Documentation/Images/Usage/` show TYPO3 14.3.
 
 The functional tests check that the first code field is marked for the focus and that the
 JavaScript module is loaded, not the focus itself. After a change of the template or of
