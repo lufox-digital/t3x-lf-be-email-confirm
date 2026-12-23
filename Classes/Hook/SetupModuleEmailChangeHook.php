@@ -61,20 +61,10 @@ final readonly class SetupModuleEmailChangeHook
             return;
         }
 
-        if ($this->emailChangeConfirmation->isChangeDisallowed($backendUser)) {
-            $this->messages->add('change.disallowed', ContextualFeedbackSeverity::ERROR);
+        $refusal = $this->getRefusal($backendUser, $newEmailAddress);
 
-            return;
-        }
-
-        if ($newEmailAddress === '') {
-            $this->messages->add('change.removalNotAllowed', ContextualFeedbackSeverity::ERROR);
-
-            return;
-        }
-
-        if (!$this->emailChangeConfirmation->isValidEmailAddress($newEmailAddress)) {
-            $this->messages->add('change.invalidAddress', ContextualFeedbackSeverity::ERROR);
+        if ($refusal !== null) {
+            $this->messages->add($refusal, ContextualFeedbackSeverity::ERROR);
 
             return;
         }
@@ -96,5 +86,18 @@ final readonly class SetupModuleEmailChangeHook
             'change.' . $outcome->value . (trim($stored) === '' && $outcome === RequestOutcome::Requested ? '.firstAddress' : ''),
             $outcome === RequestOutcome::Requested ? ContextualFeedbackSeverity::INFO : ContextualFeedbackSeverity::ERROR,
         );
+    }
+
+    /**
+     * Returns the key of the message that says why the change is refused, or null when it may start.
+     */
+    private function getRefusal(BackendUserAuthentication $backendUser, string $newEmailAddress): ?string
+    {
+        return match (true) {
+            $this->emailChangeConfirmation->isChangeDisallowed($backendUser)       => 'change.disallowed',
+            $newEmailAddress === ''                                                => 'change.removalNotAllowed',
+            !$this->emailChangeConfirmation->isValidEmailAddress($newEmailAddress) => 'change.invalidAddress',
+            default                                                                => null,
+        };
     }
 }

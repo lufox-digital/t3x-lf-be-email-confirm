@@ -45,6 +45,14 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
 
     private const OTHER = 5;
 
+    private const LIMIT_MESSAGE = 'Try again in one hour';
+
+    private const CONFIRMATION_PATH = 'user/email-change/confirm';
+
+    private const ENDED_MESSAGE = 'The change of your email address ended';
+
+    private const DISALLOWED_MESSAGE = 'You cannot change your email address yourself';
+
     protected array $testExtensionsToLoad = ['netresearch/nr-be-email-confirm'];
 
     private ?BackendUserAuthentication $backendUser = null;
@@ -74,7 +82,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertSame('locked@example.com', $this->getStoredEmailAddress(self::LOCKED));
         self::assertSame(0, $this->countSentMails());
         self::assertNull($this->getPendingSession());
-        self::assertStringContainsString('You cannot change your email address yourself', $html);
+        self::assertStringContainsString(self::DISALLOWED_MESSAGE, $html);
     }
 
     #[Test]
@@ -92,7 +100,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertStringContainsString('If you do not know this account, ignore this email', $newAddressMail);
         self::assertMatchesRegularExpression('/^To: new@example\.com\r?$/m', $newAddressMail);
         self::assertStringContainsString('Confirmation codes were sent to your current and to the new email address', $html);
-        self::assertStringContainsString('user/email-change/confirm', $html);
+        self::assertStringContainsString(self::CONFIRMATION_PATH, $html);
     }
 
     #[Test]
@@ -167,8 +175,8 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
 
         $html = $this->openSetupModule();
 
-        self::assertStringNotContainsString('user/email-change/confirm', $html);
-        self::assertStringNotContainsString('The change of your email address ended', $html);
+        self::assertStringNotContainsString(self::CONFIRMATION_PATH, $html);
+        self::assertStringNotContainsString(self::ENDED_MESSAGE, $html);
 
         $this->submitConfirmation($codes);
 
@@ -178,7 +186,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $this->switchUser(null);
 
         self::assertSame(1, $this->getUserId());
-        self::assertStringContainsString('user/email-change/confirm', $this->openSetupModule());
+        self::assertStringContainsString(self::CONFIRMATION_PATH, $this->openSetupModule());
 
         $this->submitConfirmation($codes);
 
@@ -226,7 +234,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertSame(303, $response->getStatusCode());
         self::assertSame('admin-set@example.com', $this->getStoredEmailAddress(self::EDITOR));
         self::assertNull($this->getPendingSession());
-        self::assertStringContainsString('The change of your email address ended', $this->getQueuedFlashMessages());
+        self::assertStringContainsString(self::ENDED_MESSAGE, $this->getQueuedFlashMessages());
         self::assertStringNotContainsString('Your email address was changed', $this->getQueuedFlashMessages());
     }
 
@@ -502,7 +510,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         }
 
         self::assertStringContainsString('Too many confirmation codes were entered.', $this->getQueuedFlashMessages());
-        self::assertStringContainsString('Try again in one hour', $this->getQueuedFlashMessages());
+        self::assertStringContainsString(self::LIMIT_MESSAGE, $this->getQueuedFlashMessages());
 
         $this->get(CacheManager::class)->getCache('ratelimiter')->flush();
         $this->submitConfirmation($this->getCodes());
@@ -526,7 +534,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
 
         self::assertNull($this->getPendingSession());
         self::assertStringContainsString('The change of your email address ended before it was confirmed', $this->getQueuedFlashMessages());
-        self::assertStringNotContainsString('Try again in one hour', $this->getQueuedFlashMessages());
+        self::assertStringNotContainsString(self::LIMIT_MESSAGE, $this->getQueuedFlashMessages());
     }
 
     #[Test]
@@ -544,7 +552,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertSame(2, $this->countSentMails());
         self::assertNull($this->getPendingSession());
         self::assertStringContainsString('Too many confirmation codes were requested or entered.', $html);
-        self::assertStringContainsString('Try again in one hour', $html);
+        self::assertStringContainsString(self::LIMIT_MESSAGE, $html);
     }
 
     #[Test]
@@ -571,7 +579,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertSame(303, $response->getStatusCode());
         self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
         self::assertNull($this->getPendingSession());
-        self::assertStringContainsString('Try again in one hour', $this->getQueuedFlashMessages());
+        self::assertStringContainsString(self::LIMIT_MESSAGE, $this->getQueuedFlashMessages());
     }
 
     #[Test]
@@ -590,7 +598,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertSame(6, $this->countSentMails());
         self::assertSame('c@example.com', $this->getPendingSession()['email'] ?? null);
         self::assertStringContainsString('Too many confirmation codes were requested or entered.', $html);
-        self::assertStringContainsString('Try again in one hour', $html);
+        self::assertStringContainsString(self::LIMIT_MESSAGE, $html);
     }
 
     #[Test]
@@ -619,7 +627,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
         self::assertSame(0, $this->countSentMails());
         self::assertNull($this->getPendingSession());
-        self::assertStringContainsString('You cannot change your email address yourself', $html);
+        self::assertStringContainsString(self::DISALLOWED_MESSAGE, $html);
     }
 
     #[Test]
@@ -646,8 +654,8 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertSame(303, $response->getStatusCode());
         self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
         self::assertNull($this->getPendingSession());
-        self::assertStringContainsString('The change of your email address ended', $this->getQueuedFlashMessages());
-        self::assertStringContainsString('You cannot change your email address yourself', $this->getQueuedFlashMessages());
+        self::assertStringContainsString(self::ENDED_MESSAGE, $this->getQueuedFlashMessages());
+        self::assertStringContainsString(self::DISALLOWED_MESSAGE, $this->getQueuedFlashMessages());
     }
 
     #[Test]
@@ -660,7 +668,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
 
         self::assertSame(303, $response->getStatusCode());
         self::assertNull($this->getPendingSession());
-        self::assertStringContainsString('The change of your email address ended', $this->getQueuedFlashMessages());
+        self::assertStringContainsString(self::ENDED_MESSAGE, $this->getQueuedFlashMessages());
     }
 
     #[Test]
@@ -672,8 +680,8 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $html = $this->openSetupModule();
 
         self::assertNull($this->getPendingSession());
-        self::assertStringContainsString('The change of your email address ended', $html);
-        self::assertStringNotContainsString('user/email-change/confirm', $html);
+        self::assertStringContainsString(self::ENDED_MESSAGE, $html);
+        self::assertStringNotContainsString(self::CONFIRMATION_PATH, $html);
     }
 
     #[Test]
@@ -684,8 +692,8 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $html = $this->openSetupModule();
 
         self::assertNotNull($this->getPendingSession());
-        self::assertStringNotContainsString('The change of your email address ended', $html);
-        self::assertStringContainsString('user/email-change/confirm', $html);
+        self::assertStringNotContainsString(self::ENDED_MESSAGE, $html);
+        self::assertStringContainsString(self::CONFIRMATION_PATH, $html);
     }
 
     #[Test]
@@ -758,7 +766,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertSame('new@example.com', $this->getStoredEmailAddress(self::EDITOR));
         self::assertNull($this->getPendingSession());
         self::assertSame(2, $this->countSentMails());
-        self::assertStringNotContainsString('user/email-change/confirm', $html);
+        self::assertStringNotContainsString(self::CONFIRMATION_PATH, $html);
     }
 
     #[Test]
@@ -916,7 +924,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         }
 
         self::assertSame(303, $response->getStatusCode());
-        self::assertStringContainsString('The change of your email address ended', $this->getQueuedFlashMessages());
+        self::assertStringContainsString(self::ENDED_MESSAGE, $this->getQueuedFlashMessages());
     }
 
     #[Test]
@@ -928,7 +936,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $response = $this->submitConfirmation(['currentCode' => '', 'code' => '']);
 
         self::assertSame(303, $response->getStatusCode());
-        self::assertStringContainsString('The change of your email address ended', $this->getQueuedFlashMessages());
+        self::assertStringContainsString(self::ENDED_MESSAGE, $this->getQueuedFlashMessages());
         self::assertStringNotContainsString('Enter the code', $this->getQueuedFlashMessages());
     }
 
