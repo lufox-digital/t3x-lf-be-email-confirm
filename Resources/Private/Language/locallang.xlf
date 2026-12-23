@@ -61,7 +61,10 @@
         <source>The change of your email address was cancelled.</source>
       </trans-unit>
       <trans-unit id="confirm.wrongCode">
-        <source>A confirmation code is wrong. Your email address was not changed.</source>
+        <source>The confirmation code is wrong. Your email address was not changed. Enter the code again.</source>
+      </trans-unit>
+      <trans-unit id="confirm.wrongCode.twoCodes">
+        <source>At least one confirmation code is wrong. Your email address was not changed. Enter both codes again.</source>
       </trans-unit>
       <trans-unit id="confirm.codeMissing">
         <source>Enter the code from each email. Your email address was not changed.</source>

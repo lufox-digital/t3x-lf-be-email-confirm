@@ -75,6 +75,8 @@ final readonly class EmailChangeConfirmationController
             return $this->redirectToUserSettings();
         }
 
+        $twoCodes       = $this->emailChangeConfirmation->needsTwoCodes($backendUser);
+        $error          = '';
         $formProtection = $this->formProtectionFactory->createFromRequest($request);
         $body           = $request->getParsedBody();
 
@@ -89,9 +91,9 @@ final readonly class EmailChangeConfirmationController
 
                 return $this->redirectToUserSettings();
             } elseif ($this->getCode($body, 'code') === ''
-                || ($this->emailChangeConfirmation->needsTwoCodes($backendUser) && $this->getCode($body, 'currentCode') === '')
+                || ($twoCodes && $this->getCode($body, 'currentCode') === '')
             ) {
-                $this->messages->add('confirm.codeMissing', ContextualFeedbackSeverity::ERROR);
+                $error = $this->messages->translate('confirm.codeMissing');
             } else {
                 $this->stepUpAuthentication->requireForEmailChange($backendUser);
                 $outcome = $this->emailChangeConfirmation->confirm($backendUser, $this->getCode($body, 'currentCode'), $this->getCode($body, 'code'));
@@ -106,7 +108,7 @@ final readonly class EmailChangeConfirmationController
                     return $this->redirectToUserSettings();
                 }
 
-                $this->messages->add('confirm.wrongCode', ContextualFeedbackSeverity::ERROR);
+                $error = $this->messages->translate($twoCodes ? 'confirm.wrongCode.twoCodes' : 'confirm.wrongCode');
             }
         }
 
@@ -125,7 +127,10 @@ final readonly class EmailChangeConfirmationController
         ));
         $moduleTemplate->assignMultiple([
             'pendingEmailAddress' => $pendingEmailAddress,
-            'twoCodes'            => $this->emailChangeConfirmation->needsTwoCodes($backendUser),
+            'twoCodes'            => $twoCodes,
+            'error'               => $error,
+            'errorTitle'          => $this->messages->translate('title'),
+            'errorState'          => ContextualFeedbackSeverity::ERROR->value,
             'formToken'           => $formProtection->generateToken(self::FORM_NAME, self::FORM_ACTION),
             'actionUri'           => (string) $this->uriBuilder->buildUriFromRoute(self::ROUTE),
         ]);

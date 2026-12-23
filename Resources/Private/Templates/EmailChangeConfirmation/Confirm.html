@@ -12,10 +12,15 @@
             <f:else><f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.text.firstAddress" arguments="{0: pendingEmailAddress}" /></f:else>
         </f:if>
     </p>
+    <f:if condition="{error}">
+        <div id="nr-be-email-confirm-error">
+            <f:be.infobox title="{errorTitle}" state="{errorState}">{error}</f:be.infobox>
+        </div>
+    </f:if>
     <form action="{actionUri}" method="post" id="nr-be-email-confirm-form">
         <input type="hidden" name="formToken" value="{formToken}" />
         <f:if condition="{twoCodes}">
-            <div class="form-group">
+            <div class="form-group{f:if(condition: error, then: ' has-error')}">
                 <label class="form-label" for="nr-be-email-confirm-current-code">
                     <f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.code.current" />
                 </label>
@@ -28,11 +33,13 @@
                     maxlength="6"
                     autocomplete="off"
                     aria-required="true"
+                    aria-invalid="{f:if(condition: error, then: 'true', else: 'false')}"
+                    <f:if condition="{error}">aria-describedby="nr-be-email-confirm-error"</f:if>
                     data-nr-be-email-confirm-focus
                 />
             </div>
         </f:if>
-        <div class="form-group">
+        <div class="form-group{f:if(condition: error, then: ' has-error')}">
             <label class="form-label" for="nr-be-email-confirm-code">
                 <f:if condition="{twoCodes}">
                     <f:then><f:translate key="LLL:EXT:nr_be_email_confirm/Resources/Private/Language/locallang.xlf:confirm.code.new" /></f:then>
@@ -48,6 +55,8 @@
                 maxlength="6"
                 autocomplete="one-time-code"
                 aria-required="true"
+                aria-invalid="{f:if(condition: error, then: 'true', else: 'false')}"
+                <f:if condition="{error}">aria-describedby="nr-be-email-confirm-error"</f:if>
                 {f:if(condition: twoCodes, else: 'data-nr-be-email-confirm-focus')}
             />
         </div>

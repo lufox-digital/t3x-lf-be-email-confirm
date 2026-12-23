@@ -11,6 +11,7 @@
   they are used.
 - Confirmation page with the pending address, a field for each code, confirm, cancel
   and a way back to the user settings that keeps the change pending.
+  A message about wrong or missing codes is linked to the code fields for assistive technology.
 - Limits: code expiry after 15 minutes, five wrong entries per pending change, and per user
   about 3 code requests and about 5 code entries per hour.
 - Extension configuration `disallowEmailChange` and support for the User TSconfig

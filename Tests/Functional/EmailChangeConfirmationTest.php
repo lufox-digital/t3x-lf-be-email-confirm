@@ -156,8 +156,8 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
 
         $html = (string) $response->getBody();
         self::assertSame(200, $response->getStatusCode());
-        self::assertStringContainsString('A confirmation code is wrong', $html);
-        self::assertStringContainsString('name="currentCode"', $html);
+        self::assertStringContainsString('At least one confirmation code is wrong', $html);
+        self::assertFieldsAreMarked(['currentCode', 'code'], $html);
         // The field for the current address comes first, so the JavaScript module gives it the focus
         self::assertSame(1, substr_count($html, 'data-nr-be-email-confirm-focus'));
         self::assertMatchesRegularExpression('/name="currentCode"[^>]*data-nr-be-email-confirm-focus/', $html);
@@ -183,7 +183,8 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $codes['currentCode'] = $this->getWrongCodes()['currentCode'];
         $html                 = (string) $this->submitConfirmation($codes)->getBody();
 
-        self::assertStringContainsString('A confirmation code is wrong', $html);
+        self::assertStringContainsString('At least one confirmation code is wrong', $html);
+        self::assertFieldsAreMarked(['currentCode', 'code'], $html);
         self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
         self::assertSame(1, $this->getPendingSession()['attempts'] ?? null);
     }
@@ -221,6 +222,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $html  = (string) $this->submitConfirmation(['code' => $codes['code']])->getBody();
 
         self::assertStringContainsString('Enter the code from each email', $html);
+        self::assertFieldsAreMarked(['currentCode', 'code'], $html);
         self::assertSame(0, $this->getPendingSession()['attempts'] ?? null);
 
         $this->submitConfirmation($codes);
@@ -541,6 +543,9 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $html = (string) $this->openConfirmationPage()->getBody();
 
         self::assertSame(1, preg_match('/<a\b[^>]*href="([^"]*module\/user\/setup[^"]*)"[^>]*title="Go back"/', $html));
+        self::assertSame(2, substr_count($html, 'aria-invalid="false"'));
+        self::assertStringNotContainsString('aria-describedby', $html);
+        self::assertStringNotContainsString('nr-be-email-confirm-error', $html);
         self::assertSame(1, preg_match('/<button[^>]*name="cancel"[^>]*>\s*Cancel the change\s*<\/button>/', $html));
 
         $this->openSetupModule();
@@ -650,10 +655,15 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertStringContainsString('A confirmation code was sent to the new email address', $html);
         $confirmationPage = (string) $this->submitConfirmation(['code' => ''])->getBody();
         self::assertStringContainsString('Enter the code from each email', $confirmationPage);
+        self::assertFieldsAreMarked(['code'], $confirmationPage);
         self::assertSame(0, $this->getPendingSession()['attempts'] ?? null);
         self::assertStringContainsString('Enter it to store this email address', $confirmationPage);
         self::assertStringNotContainsString('name="currentCode"', $confirmationPage);
         self::assertMatchesRegularExpression('/name="code"[^>]*data-nr-be-email-confirm-focus/', $confirmationPage);
+
+        $wrongCodePage = (string) $this->submitConfirmation($this->getWrongCodes())->getBody();
+        self::assertStringContainsString('The confirmation code is wrong', $wrongCodePage);
+        self::assertFieldsAreMarked(['code'], $wrongCodePage);
     }
 
     #[Test]
@@ -791,6 +801,24 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertSame('changed@example.com', $this->getStoredEmailAddress(self::OTHER));
         self::assertSame(0, $this->countSentMails());
         self::assertNull($this->getPendingSession());
+    }
+
+    /**
+     * Every given field is invalid and described by the one message on the page.
+     *
+     * @param list<string> $names
+     */
+    private static function assertFieldsAreMarked(array $names, string $html): void
+    {
+        self::assertSame(1, substr_count($html, 'id="nr-be-email-confirm-error"'));
+        self::assertSame(count($names), substr_count($html, 'aria-invalid="true"'));
+
+        foreach ($names as $name) {
+            self::assertMatchesRegularExpression(
+                '/<input[^>]*name="' . $name . '"[^>]*aria-invalid="true"[^>]*aria-describedby="nr-be-email-confirm-error"/',
+                $html,
+            );
+        }
     }
 
     private function getBackendUser(): BackendUserAuthentication
