@@ -16,7 +16,7 @@
         <source>Too many confirmation codes were requested or entered. Your email address was not changed. Try again in one hour, or ask an administrator.</source>
       </trans-unit>
       <trans-unit id="change.mailFailed">
-        <source>The confirmation email could not be sent. Your email address was not changed. Ask an administrator for help.</source>
+        <source>At least one confirmation email could not be sent. Your email address was not changed. Codes that you have received are not valid. Ask an administrator for help.</source>
       </trans-unit>
       <trans-unit id="change.disallowed">
         <source>You cannot change your email address yourself. Ask an administrator to change it.</source>

@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Netresearch\NrBeEmailConfirm\Tests\Functional;
 
 use Netresearch\NrBeEmailConfirm\Controller\EmailChangeConfirmationController;
+use Netresearch\NrBeEmailConfirm\Tests\Functional\Fixtures\SecondMailFailsTransport;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Backend\Middleware\SudoModeInterceptor;
@@ -581,7 +582,28 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertSame('old@invalid@example.com', $this->getStoredEmailAddress(self::EDITOR));
         self::assertNull($this->getPendingSession());
         self::assertSame(0, $this->countSentMails());
-        self::assertStringContainsString('The confirmation email could not be sent', $html);
+        self::assertStringContainsString('At least one confirmation email could not be sent', $html);
+    }
+
+    #[Test]
+    public function failureOfTheSecondMailLeavesNoValidCodes(): void
+    {
+        SecondMailFailsTransport::$messages = [];
+        $this->setConfigurationValue('MAIL', 'transport', SecondMailFailsTransport::class);
+        $this->logIn(self::EDITOR);
+        $html = $this->submitSetupModule('new@example.com');
+
+        self::assertCount(2, SecondMailFailsTransport::$messages);
+        [$currentAddressMail, $newAddressMail] = array_map(quoted_printable_decode(...), SecondMailFailsTransport::$messages);
+        self::assertStringContainsString('To: old@example.com', $currentAddressMail);
+        self::assertStringContainsString('To: new@example.com', $newAddressMail);
+        self::assertNull($this->getPendingSession());
+
+        $this->submitConfirmation(['currentCode' => $this->getCodeOf($currentAddressMail), 'code' => $this->getCodeOf($newAddressMail)]);
+
+        self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
+        self::assertStringContainsString('At least one confirmation email could not be sent', $html);
+        self::assertStringContainsString('Codes that you have received are not valid', $html);
     }
 
     #[Test]
