@@ -67,6 +67,12 @@ final readonly class SetupModuleEmailChangeHook
             return;
         }
 
+        if ($newEmailAddress === '') {
+            $this->messages->add('change.removalNotAllowed', ContextualFeedbackSeverity::ERROR);
+
+            return;
+        }
+
         if (!$this->emailChangeConfirmation->isValidEmailAddress($newEmailAddress)) {
             $this->messages->add('change.invalidAddress', ContextualFeedbackSeverity::ERROR);
 

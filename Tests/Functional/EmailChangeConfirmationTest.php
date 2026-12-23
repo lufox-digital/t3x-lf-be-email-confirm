@@ -669,6 +669,18 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function clearingTheAddressSaysThatItCannotBeRemoved(): void
+    {
+        $this->logIn(self::EDITOR);
+        $html = $this->submitSetupModule(' ');
+
+        self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
+        self::assertSame(0, $this->countSentMails());
+        self::assertStringContainsString('You cannot remove your email address in the user settings', $html);
+        self::assertStringNotContainsString('The new email address is not valid', $html);
+    }
+
+    #[Test]
     public function confirmationWithInvalidFormTokenIsRejected(): void
     {
         $this->logIn(self::EDITOR);

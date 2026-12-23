@@ -24,6 +24,9 @@
       <trans-unit id="change.invalidAddress">
         <source>The new email address is not valid. Your email address was not changed.</source>
       </trans-unit>
+      <trans-unit id="change.removalNotAllowed">
+        <source>You cannot remove your email address in the user settings. An administrator can remove it in the backend user record.</source>
+      </trans-unit>
       <trans-unit id="button.confirm">
         <source>Confirm new email address</source>
       </trans-unit>
