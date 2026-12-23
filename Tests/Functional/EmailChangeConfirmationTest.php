@@ -548,6 +548,22 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function confirmationPageBelongsToTheUserSettingsModule(): void
+    {
+        $this->logIn(1);
+        $this->submitSetupModule('new@example.com');
+        $html = (string) $this->openConfirmationPage()->getBody();
+
+        self::assertStringContainsString('data-module-name="user_setup"', $html);
+
+        // TYPO3 13.4 has no breadcrumb for modules
+        if ((new Typo3Version())->getMajorVersion() >= 14) {
+            self::assertSame(1, preg_match("/<typo3-breadcrumb[^>]*nodes='([^']*)'/", $html, $matches));
+            self::assertStringContainsString('"label":"User Settings"', html_entity_decode($matches[1]));
+        }
+    }
+
+    #[Test]
     public function userWithoutAddressConfirmsTheFirstAddressWithCodeSentToIt(): void
     {
         $this->getConnectionPool()

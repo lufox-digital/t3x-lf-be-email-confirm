@@ -16,6 +16,7 @@ use Netresearch\NrBeEmailConfirm\Utility\HeaderLinkFactory;
 use Netresearch\NrBeEmailConfirm\Utility\Messages;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use TYPO3\CMS\Backend\Module\ModuleProvider;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
@@ -42,6 +43,7 @@ final readonly class EmailChangeConfirmationController
         private Messages $messages,
         private StepUpAuthentication $stepUpAuthentication,
         private HeaderLinkFactory $headerLinkFactory,
+        private ModuleProvider $moduleProvider,
     ) {}
 
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
@@ -106,7 +108,10 @@ final readonly class EmailChangeConfirmationController
             }
         }
 
-        $moduleTemplate = $this->moduleTemplateFactory->create($request);
+        // The page is a part of the user settings: module menu and breadcrumb show that module
+        $moduleTemplate = $this->moduleTemplateFactory->create(
+            $request->withAttribute('module', $this->moduleProvider->getModule('user_setup', $backendUser)),
+        );
         $moduleTemplate->setTitle($this->messages->translate('confirm.title'));
         $buttonBar = $moduleTemplate->getDocHeaderComponent()->getButtonBar();
         $buttonBar->addButton($this->headerLinkFactory->create(
