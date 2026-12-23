@@ -82,7 +82,9 @@ Going back or cancelling
     waiting for its codes.
 *   :guilabel:`Cancel the change` ends the change. The codes are no longer valid.
 *   Saving a different address in :guilabel:`User Settings` starts a new change.
-    Only the codes of the last change are valid.
+    Only the codes of the last change are valid. If the
+    :ref:`limit for requests <administration-limits>` is reached, no new change
+    starts, and the earlier change and its codes stay valid.
 
 A user cannot remove the own address. An administrator can do that in the
 backend user record.
