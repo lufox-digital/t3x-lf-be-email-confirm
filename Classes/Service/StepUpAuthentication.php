@@ -12,7 +12,9 @@ namespace Netresearch\NrBeEmailConfirm\Service;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use TYPO3\CMS\Backend\Middleware\SudoModeInterceptor;
 use TYPO3\CMS\Backend\Security\SudoMode\Access\AccessFactory;
+use TYPO3\CMS\Backend\Security\SudoMode\Access\AccessGrant;
 use TYPO3\CMS\Backend\Security\SudoMode\Access\AccessStorage;
+use TYPO3\CMS\Backend\Security\SudoMode\Access\TableAccessSubject;
 use TYPO3\CMS\Backend\Security\SudoMode\Event\SudoModeRequiredEvent;
 use TYPO3\CMS\Backend\Security\SudoMode\Exception\VerificationRequiredException;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
@@ -44,25 +46,17 @@ final readonly class StepUpAuthentication
     public function requireForEmailChange(BackendUserAuthentication $backendUser, bool $includePassword = false): void
     {
         $request = $this->sudoModeInterceptor->currentRequest;
-        $uid     = is_array($backendUser->user) ? ($backendUser->user['uid'] ?? 0) : 0;
 
-        if ($request === null || !is_numeric($uid) || (int) $uid <= 0) {
+        if ($request === null) {
             return;
         }
 
         $subjects = [];
 
         foreach ($includePassword ? ['email', 'password'] : ['email'] as $fieldName) {
-            $settings = $this->getAuthenticationContext($fieldName);
+            $subject = $this->buildSubject($backendUser, $fieldName);
 
-            // A TYPO3 version without the check for this field
-            if ($settings === null) {
-                continue;
-            }
-
-            $subject = $this->accessFactory->buildTableAccessSubject('be_users', $fieldName, (string) (int) $uid, $settings);
-
-            if ($this->accessStorage->findGrantsBySubject($subject) === []) {
+            if ($subject !== null && $this->accessStorage->findGrantsBySubject($subject) === []) {
                 $subjects[] = $subject;
             }
         }
@@ -78,6 +72,44 @@ final readonly class StepUpAuthentication
         if ($event->isVerificationRequired()) {
             throw (new VerificationRequiredException('Password required for an email change', 1797927143))->withClaim($claim);
         }
+    }
+
+    /**
+     * Removes the password entry after the address was stored, when the field "email" is
+     * configured with "once". TYPO3 does this when the DataHandler writes the field, and not
+     * for a check in advance. Sending the codes is such a check: it stores no address.
+     */
+    public function consumeForEmailChange(BackendUserAuthentication $backendUser): void
+    {
+        if ($this->sudoModeInterceptor->currentRequest === null) {
+            return;
+        }
+
+        $subject = $this->buildSubject($backendUser, 'email');
+
+        if ($subject === null || !$subject->isOnce()) {
+            return;
+        }
+
+        /** @var AccessGrant $grant */
+        foreach ($this->accessStorage->findGrantsBySubject($subject) as $grant) {
+            $this->accessStorage->removeGrant($grant);
+        }
+    }
+
+    /**
+     * Returns null when TYPO3 does not ask for the password for this field.
+     */
+    private function buildSubject(BackendUserAuthentication $backendUser, string $fieldName): ?TableAccessSubject
+    {
+        $uid      = is_array($backendUser->user) ? ($backendUser->user['uid'] ?? 0) : 0;
+        $settings = $this->getAuthenticationContext($fieldName);
+
+        if ($settings === null || !is_numeric($uid) || (int) $uid <= 0) {
+            return null;
+        }
+
+        return $this->accessFactory->buildTableAccessSubject('be_users', $fieldName, (string) (int) $uid, $settings);
     }
 
     /**

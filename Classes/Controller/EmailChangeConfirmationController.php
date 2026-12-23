@@ -98,6 +98,10 @@ final readonly class EmailChangeConfirmationController
                 $this->stepUpAuthentication->requireForEmailChange($backendUser);
                 $outcome = $this->emailChangeConfirmation->confirm($backendUser, $this->getCode($body, 'currentCode'), $this->getCode($body, 'code'));
 
+                if ($outcome === ConfirmationOutcome::Confirmed) {
+                    $this->stepUpAuthentication->consumeForEmailChange($backendUser);
+                }
+
                 if ($outcome !== ConfirmationOutcome::WrongCode) {
                     $this->messages->add(
                         'confirm.' . $outcome->value,

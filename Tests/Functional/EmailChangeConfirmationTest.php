@@ -420,6 +420,46 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertSame('new@example.com', $this->getStoredEmailAddress(self::EDITOR));
     }
 
+    /**
+     * TYPO3 removes the grant of a field with "once" when it writes the field, not when it checks the
+     * password in advance. Sending the codes writes nothing, so one dialog covers one change.
+     */
+    #[Test]
+    #[TestWith([true], 'password for each change')]
+    #[TestWith([false], 'TYPO3 default')]
+    public function confirmedChangeUsesUpAPasswordEntryThatIsValidOnce(bool $once): void
+    {
+        $settings = ['group' => 'be.userManagement'] + ($once ? ['once' => true] : []);
+        $this->setAuthenticationContextOfEmailField($settings);
+        $this->logIn(self::EDITOR);
+        $accessFactory = $this->get(AccessFactory::class);
+        $accessStorage = $this->get(AccessStorage::class);
+        $subject       = $accessFactory->buildTableAccessSubject('be_users', 'email', (string) self::EDITOR, $settings);
+        $accessStorage->addGrant($accessFactory->buildGrantForSubject($subject));
+
+        try {
+            $this->get(SudoModeInterceptor::class)->currentRequest = $this->createRequest('user_setup', 'POST');
+            $this->submitSetupModule('new@example.com');
+            self::assertCount(1, $accessStorage->findGrantsBySubject($subject));
+
+            $this->submitConfirmation($this->getWrongCodes());
+            self::assertCount(1, $accessStorage->findGrantsBySubject($subject));
+
+            $this->submitConfirmation($this->getCodes());
+            self::assertSame('new@example.com', $this->getStoredEmailAddress(self::EDITOR));
+            self::assertCount($once ? 0 : 1, $accessStorage->findGrantsBySubject($subject));
+
+            if ($once) {
+                $this->expectException(VerificationRequiredException::class);
+            }
+
+            $this->submitSetupModule('second@example.com');
+            self::assertSame(4, $this->countSentMails());
+        } finally {
+            $this->get(SudoModeInterceptor::class)->currentRequest = null;
+        }
+    }
+
     #[Test]
     public function fiveWrongCodesEndThePendingChange(): void
     {
@@ -935,6 +975,17 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $sectionValues[$key]        = $value;
         $configuration[$section]    = $sectionValues;
         $GLOBALS['TYPO3_CONF_VARS'] = $configuration;
+    }
+
+    /**
+     * @param array{group: string, once?: bool} $settings
+     */
+    private function setAuthenticationContextOfEmailField(array $settings): void
+    {
+        $tca = is_array($GLOBALS['TCA'] ?? null) ? $GLOBALS['TCA'] : [];
+        $tca = array_replace_recursive($tca, ['be_users' => ['columns' => ['email' => ['authenticationContext' => $settings]]]]);
+
+        $GLOBALS['TCA'] = $tca;
     }
 
     private function logIn(int $uid): void
