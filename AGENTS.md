@@ -49,6 +49,7 @@ Classes/Utility/HeaderLinkFactory.php           -> links in the module header (1
 Resources/Public/JavaScript/focus-code-field.js -> focus on the first code field
 Configuration/Services.yaml                     -> DI, rate limiter factories (3 requests/h, 5 codes/h)
 Tests/Functional/                               -> functional suite (sqlite locally)
+Documentation/                                  -> manual for docs.typo3.org (reStructuredText)
 ```
 
 ## Commands
@@ -72,6 +73,16 @@ in the class-alias-loader plugin. Never commit the changed constraints.
 | CGL check / fix | `composer ci:test:php:cgl` / `composer ci:cgl` |
 | Static analysis | `composer ci:test:php:phpstan` |
 | Functional tests | `typo3DatabaseDriver=pdo_sqlite composer ci:test:php:functional` |
+
+Render the manual, which must log no warning, and open `Documentation-GENERATED-temp/Index.html`:
+
+```bash
+docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/project" \
+  ghcr.io/typo3-documentation/render-guides:latest --config=Documentation --no-progress --fail-on-log
+```
+
+A change of the behaviour, the limits or the labels also changes the manual. The screenshots in
+`Documentation/Images/Usage/` show TYPO3 14.3.
 
 The functional tests check that the first code field is marked for the focus and that the
 JavaScript module is loaded, not the focus itself. After a change of the template or of

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ - Copyright (c) 2026 Lufox Digital GmbH
+ - SPDX-License-Identifier: GPL-2.0-or-later
+-->
+<guides xmlns="https://www.phpdoc.org/guides"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="https://www.phpdoc.org/guides ../vendor/phpdocumentor/guides-cli/resources/schema/guides.xsd"
+        links-are-relative="true"
+        default-code-language="php">
+
+    <extension class="\T3Docs\Typo3DocsTheme\DependencyInjection\Typo3DocsThemeExtension"
+               interlink-shortcode="netresearch/nr-be-email-confirm"
+               project-home="https://github.com/lufox-digital/t3x-nr-be-email-confirm"
+               project-contact="https://github.com/lufox-digital/t3x-nr-be-email-confirm/issues"
+               project-repository="https://github.com/lufox-digital/t3x-nr-be-email-confirm"
+               project-issues="https://github.com/lufox-digital/t3x-nr-be-email-confirm/issues"
+               edit-on-github="lufox-digital/t3x-nr-be-email-confirm"
+               edit-on-github-branch="main"
+               edit-on-github-directory="Documentation"/>
+
+    <project title="Backend email change confirmation"
+             version="0.1"
+             release="0.1.0"
+             copyright="since 2026 by Lufox Digital GmbH"/>
+
+    <inventory id="t3coreapi" url="https://docs.typo3.org/m/typo3/reference-coreapi/main/en-us/"/>
+    <inventory id="t3tsconfig" url="https://docs.typo3.org/m/typo3/reference-tsconfig/main/en-us/"/>
+</guides>
