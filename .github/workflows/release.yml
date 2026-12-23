@@ -1,0 +1,26 @@
+name: Release
+
+# Runs only when a version tag is pushed. To retry a failed run, re-run it.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions: {}
+
+jobs:
+  release:
+    uses: lufox-digital/typo3-ci-workflows/.github/workflows/release-typo3-extension.yml@main
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    with:
+      archive-prefix: 'nr-be-email-confirm'
+      package-name: 'netresearch/nr-be-email-confirm'
+      extension-key: 'nr_be_email_confirm'
+      # tailor packages the working directory and ignores .gitattributes, so
+      # this list keeps agent notes and repository tooling out of the TER zip.
+      exclude-from-packaging: 'Build/ExcludeFromPackaging.php'
+    secrets:
+      TYPO3_TER_ACCESS_TOKEN: ${{ secrets.TYPO3_TER_ACCESS_TOKEN }}
