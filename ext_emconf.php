@@ -9,7 +9,7 @@
 
 $EM_CONF[$_EXTKEY] = [
     'title' => 'Backend email change confirmation',
-    'description' => 'Backend users confirm a change of their own email address with the password and two codes, one sent to the current and one to the new address. Administrators can forbid users to change their own address.',
+    'description' => 'Backend users confirm a change of their own email address with the password and two codes, one sent to the current and one to the new address. Administrators can forbid the change.',
     'category' => 'be',
     'author' => 'Lufox Digital GmbH',
     'author_email' => '',

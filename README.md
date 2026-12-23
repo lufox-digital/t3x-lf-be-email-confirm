@@ -1,4 +1,4 @@
-# Backend email change confirmation (nr_be_email_confirm)
+# Backend email change confirmation for TYPO3
 
 TYPO3 extension for TYPO3 13.4 LTS and 14.3 LTS. A backend user who changes the
 own email address in the module "User Settings" must enter the password and

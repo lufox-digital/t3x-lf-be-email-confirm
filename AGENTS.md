@@ -42,7 +42,7 @@ Classes/Hook/SetupModuleEmailChangeHook.php     -> hook modifyUserDataBeforeSave
 Classes/Service/EmailChangeConfirmation.php     -> pending change, codes, mails, rate limits, storing
 Classes/Service/StepUpAuthentication.php        -> password check (TYPO3 sudo mode, internal API)
 Classes/Controller/EmailChangeConfirmationController.php -> backend route nr_be_email_confirm
-Classes/EventListener/AddConfirmationButtonToSetupModule.php -> docheader button while pending
+Classes/EventListener/AddConfirmationButtonToSetupModule.php -> docheader button while pending, ends a disallowed change
 Configuration/Services.yaml                     -> DI, rate limiter factories (3 requests/h, 5 codes/h)
 Tests/Functional/                               -> functional suite (sqlite locally)
 ```
