@@ -412,11 +412,32 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
             $this->submitConfirmation($this->getWrongCodes());
         }
 
+        self::assertStringContainsString('Too many confirmation codes were entered.', $this->getQueuedFlashMessages());
+        self::assertStringContainsString('Try again in one hour', $this->getQueuedFlashMessages());
+
         $this->get(CacheManager::class)->getCache('ratelimiter')->flush();
         $this->submitConfirmation($this->getCodes());
 
         self::assertSame('old@example.com', $this->getStoredEmailAddress(self::EDITOR));
         self::assertNull($this->getPendingSession());
+    }
+
+    #[Test]
+    public function fifthWrongCodeWithinTheHourlyLimitReportsOnlyTheEnd(): void
+    {
+        $this->logIn(self::EDITOR);
+        $this->submitSetupModule('new@example.com');
+
+        for ($attempt = 0; $attempt < 4; ++$attempt) {
+            $this->submitConfirmation($this->getWrongCodes());
+        }
+
+        $this->get(CacheManager::class)->getCache('ratelimiter')->flush();
+        $this->submitConfirmation($this->getWrongCodes());
+
+        self::assertNull($this->getPendingSession());
+        self::assertStringContainsString('The change of your email address ended before it was confirmed', $this->getQueuedFlashMessages());
+        self::assertStringNotContainsString('Try again in one hour', $this->getQueuedFlashMessages());
     }
 
     #[Test]

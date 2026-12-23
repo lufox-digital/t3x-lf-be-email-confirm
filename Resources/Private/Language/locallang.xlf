@@ -76,7 +76,7 @@
         <source>The change of your email address ended before it was confirmed. You cannot change your email address yourself. Ask an administrator to change it.</source>
       </trans-unit>
       <trans-unit id="confirm.rateLimited">
-        <source>Too many confirmation codes were entered. Your email address was not changed. Try again in one hour, or ask an administrator.</source>
+        <source>Too many confirmation codes were entered. The change of your email address ended before it was confirmed. Try again in one hour, or ask an administrator.</source>
       </trans-unit>
       <trans-unit id="confirm.nothingPending">
         <source>No change of your email address waits for confirmation. A code is valid for 15 minutes.</source>

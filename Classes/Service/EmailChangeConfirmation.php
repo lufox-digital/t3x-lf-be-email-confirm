@@ -204,19 +204,15 @@ final readonly class EmailChangeConfirmation
 
         ++$pending['attempts'];
 
-        if ($pending['attempts'] >= self::MAXIMUM_ATTEMPTS) {
+        $limitReached = $this->isLockedByFailures($this->getUserKey($backendUser));
+
+        if ($limitReached || $pending['attempts'] >= self::MAXIMUM_ATTEMPTS) {
             $this->cancel($backendUser);
-            $this->logger->warning('Email change confirmation of user {username} ended after too many wrong codes', [
+            $this->logger->warning('Email change confirmation of user {username} ended after too many code entries', [
                 'username' => $this->getUserField($backendUser, 'username'),
             ]);
 
-            return ConfirmationOutcome::Ended;
-        }
-
-        if ($this->isLockedByFailures($this->getUserKey($backendUser))) {
-            $this->cancel($backendUser);
-
-            return ConfirmationOutcome::RateLimited;
+            return $limitReached ? ConfirmationOutcome::RateLimited : ConfirmationOutcome::Ended;
         }
 
         $backendUser->setAndSaveSessionData(self::SESSION_KEY, $pending);
