@@ -1,5 +1,5 @@
 <f:layout name="SystemEmail" />
-<f:section name="Subject"><f:if condition="{toNewAddress}"><f:then>Confirm your email address at "{typo3.sitename}"</f:then><f:else>Confirm the change of your email address at "{typo3.sitename}"</f:else></f:if></f:section>
+<f:section name="Subject"><f:if condition="{toNewAddress}"><f:then>Confirm your email address at "{typo3.sitename -> f:format.raw()}"</f:then><f:else>Confirm the change of your email address at "{typo3.sitename -> f:format.raw()}"</f:else></f:if></f:section>
 <f:section name="Title">Confirmation code for your email address</f:section>
 <f:section name="Main">
     <p>

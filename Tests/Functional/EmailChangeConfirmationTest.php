@@ -97,6 +97,31 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function mailsShowSpecialCharactersOfNamesAsText(): void
+    {
+        $this->setConfigurationValue('SYS', 'sitename', "Müller & Söhne's");
+        $this->getConnectionPool()
+            ->getConnectionForTable('be_users')
+            ->update('be_users', ['username' => "o'neil & co"], ['uid' => self::EDITOR]);
+        $this->logIn(self::EDITOR);
+        $this->submitSetupModule('new@example.com');
+
+        $currentAddressMail = $this->getMailTo('old@example.com');
+        $newAddressMail     = $this->getMailTo('new@example.com');
+
+        self::assertSame('Confirm the change of your email address at "Müller & Söhne\'s"', $this->getSubjectOf($currentAddressMail));
+        self::assertSame('Confirm your email address at "Müller & Söhne\'s"', $this->getSubjectOf($newAddressMail));
+
+        [$currentAddressText, $currentAddressHtml] = $this->getTextAndHtmlOf($currentAddressMail);
+        [$newAddressText, $newAddressHtml]         = $this->getTextAndHtmlOf($newAddressMail);
+
+        self::assertStringContainsString('The backend user o\'neil & co at "Müller & Söhne\'s" asked', $currentAddressText);
+        self::assertStringContainsString('for a backend account at "Müller & Söhne\'s".', $newAddressText);
+        self::assertStringContainsString('<strong>o&#039;neil &amp; co</strong> at &quot;Müller &amp; Söhne&#039;s&quot;', $currentAddressHtml);
+        self::assertStringContainsString('for a backend account at &quot;Müller &amp; Söhne&#039;s&quot;.', $newAddressHtml);
+    }
+
+    #[Test]
     public function correctCodeStoresTheNewAddressOfTheCurrentUserOnly(): void
     {
         $this->logIn(self::EDITOR);
@@ -1227,6 +1252,24 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         self::assertNotSame('', $found, 'No mail to ' . $emailAddress);
 
         return $found;
+    }
+
+    private function getSubjectOf(string $mail): string
+    {
+        self::assertSame(1, preg_match('/^Subject: .*(?:\r?\n[ \t].*)*/m', $mail, $matches));
+
+        return substr(mb_decode_mimeheader($matches[0]), strlen('Subject: '));
+    }
+
+    /**
+     * @return array{string, string}
+     */
+    private function getTextAndHtmlOf(string $mail): array
+    {
+        $parts = explode('Content-Type: text/html', $mail, 2);
+        self::assertCount(2, $parts);
+
+        return [quoted_printable_decode($parts[0]), quoted_printable_decode($parts[1])];
     }
 
     private function getCodeOf(string $mail): string

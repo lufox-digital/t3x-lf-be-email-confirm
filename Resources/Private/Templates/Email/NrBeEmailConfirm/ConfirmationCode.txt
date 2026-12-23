@@ -1,8 +1,8 @@
 <f:layout name="SystemEmail" />
-<f:section name="Subject"><f:if condition="{toNewAddress}"><f:then>Confirm your email address at "{typo3.sitename}"</f:then><f:else>Confirm the change of your email address at "{typo3.sitename}"</f:else></f:if></f:section>
+<f:section name="Subject"><f:if condition="{toNewAddress}"><f:then>Confirm your email address at "{typo3.sitename -> f:format.raw()}"</f:then><f:else>Confirm the change of your email address at "{typo3.sitename -> f:format.raw()}"</f:else></f:if></f:section>
 <f:section name="Title">Confirmation code for your email address</f:section>
 <f:section name="Main">
-<f:if condition="{toNewAddress}"><f:then>Somebody entered this email address for a backend account at "{typo3.sitename}".</f:then><f:else>The backend user {username} at "{typo3.sitename}" asked to change the email address of the account to {newEmailAddress -> f:format.raw()}.</f:else></f:if>
+<f:if condition="{toNewAddress}"><f:then>Somebody entered this email address for a backend account at "{typo3.sitename -> f:format.raw()}".</f:then><f:else>The backend user {username -> f:format.raw()} at "{typo3.sitename -> f:format.raw()}" asked to change the email address of the account to {newEmailAddress -> f:format.raw()}.</f:else></f:if>
 
 <f:if condition="{toNewAddress}"><f:then>Enter this code on the confirmation page of the user settings.</f:then><f:else>Enter this code on the confirmation page of the user settings, together with the code that was sent to the new address.</f:else></f:if> The code expires in {validMinutes} minutes.
 
