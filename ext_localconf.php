@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 use Lufox\LfBeEmailConfirm\Hook\SetupModuleEmailChangeHook;
 
-defined('TYPO3') or exit;
+defined('TYPO3') or exit();
 
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['ext/setup/mod/index.php']['modifyUserDataBeforeSave'][1797750000]
     = SetupModuleEmailChangeHook::class . '->modifyUserDataBeforeSave';
