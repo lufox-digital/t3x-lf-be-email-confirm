@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
-  <file source-language="en" datatype="plaintext" original="EXT:lf_be_email_confirm/Resources/Private/Language/locallang.xlf" date="2026-12-20T00:00:00Z" product-name="lf_be_email_confirm">
+  <file source-language="en" datatype="plaintext" original="EXT:lf_be_email_confirm/Resources/Private/Language/locallang.xlf" date="2027-01-01T00:00:00Z" product-name="lf_be_email_confirm">
     <header/>
     <body>
       <trans-unit id="title">
@@ -83,6 +83,36 @@
       </trans-unit>
       <trans-unit id="confirm.invalidForm">
         <source>The form expired. Enter the code from each email again.</source>
+      </trans-unit>
+      <trans-unit id="mail.subject.current">
+        <source>Confirm the change of your email address at &quot;%s&quot;</source>
+      </trans-unit>
+      <trans-unit id="mail.subject.new">
+        <source>Confirm your email address at &quot;%s&quot;</source>
+      </trans-unit>
+      <trans-unit id="mail.title">
+        <source>Confirmation code for your email address</source>
+      </trans-unit>
+      <trans-unit id="mail.reason.current">
+        <source>The backend user %1$s at &quot;%2$s&quot; asked to change the email address of the account to %3$s.</source>
+      </trans-unit>
+      <trans-unit id="mail.reason.new">
+        <source>Somebody entered this email address for a backend account at &quot;%s&quot;.</source>
+      </trans-unit>
+      <trans-unit id="mail.instruction.current">
+        <source>Enter this code on the confirmation page of the user settings, together with the code that was sent to the new address.</source>
+      </trans-unit>
+      <trans-unit id="mail.instruction.new">
+        <source>Enter this code on the confirmation page of the user settings.</source>
+      </trans-unit>
+      <trans-unit id="mail.validity">
+        <source>The code expires in %s minutes.</source>
+      </trans-unit>
+      <trans-unit id="mail.notRequested.current">
+        <source>If you did not ask for this, do not enter the code. Change your password, because somebody else may know it.</source>
+      </trans-unit>
+      <trans-unit id="mail.notRequested.new">
+        <source>If you do not know this account, ignore this email.</source>
       </trans-unit>
     </body>
   </file>

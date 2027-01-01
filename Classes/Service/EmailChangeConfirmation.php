@@ -346,6 +346,8 @@ final readonly class EmailChangeConfirmation
         string $newEmailAddress,
         bool $toNewAddress,
     ): FluidEmail {
+        $language = $this->getUserField($backendUser, 'lang');
+
         // An address that is not confirmed yet does not get the real name
         return $this->createEmail($request)
             ->to(new Address($recipient, $toNewAddress ? '' : $this->getUserField($backendUser, 'realName')))
@@ -354,6 +356,7 @@ final readonly class EmailChangeConfirmation
             ->assign('toNewAddress', $toNewAddress)
             ->assign('username', $this->getUserField($backendUser, 'username'))
             ->assign('validMinutes', intdiv(self::LIFETIME, 60))
+            ->assign('language', $language !== '' ? $language : 'en')
             ->setTemplate('LfBeEmailConfirm/ConfirmationCode');
     }
 

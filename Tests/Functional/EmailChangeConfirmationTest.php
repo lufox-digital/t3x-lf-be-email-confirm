@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace Lufox\LfBeEmailConfirm\Tests\Functional;
 
 use Lufox\LfBeEmailConfirm\Controller\EmailChangeConfirmationController;
+use Lufox\LfBeEmailConfirm\Service\EmailChangeConfirmation;
+use Lufox\LfBeEmailConfirm\Service\RequestOutcome;
 use Lufox\LfBeEmailConfirm\Tests\Functional\Fixtures\SecondMailFailsTransport;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -124,8 +126,71 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
 
         self::assertStringContainsString('The backend user o\'neil & co at "Müller & Söhne\'s" asked', $currentAddressText);
         self::assertStringContainsString('for a backend account at "Müller & Söhne\'s".', $newAddressText);
-        self::assertStringContainsString('<strong>o&#039;neil &amp; co</strong> at &quot;Müller &amp; Söhne&#039;s&quot;', $currentAddressHtml);
+        self::assertStringContainsString('The backend user o&#039;neil &amp; co at &quot;Müller &amp; Söhne&#039;s&quot;', $currentAddressHtml);
         self::assertStringContainsString('for a backend account at &quot;Müller &amp; Söhne&#039;s&quot;.', $newAddressHtml);
+    }
+
+    #[Test]
+    public function germanUserGetsGermanMessagesAndMails(): void
+    {
+        $this->setConfigurationValue('SYS', 'sitename', 'Müller & Söhne');
+        $this->setLanguage(self::EDITOR, 'de');
+        $this->logIn(self::EDITOR);
+        $html = $this->submitSetupModule('new@example.com');
+
+        self::assertStringContainsString('wurde je ein Bestätigungscode gesendet', $html);
+        self::assertStringContainsString('Neue E-Mail-Adresse bestätigen', $html);
+        self::assertStringContainsString('Code aus der E-Mail an die neue Adresse', (string) $this->openConfirmationPage()->getBody());
+
+        $currentAddressMail = $this->getMailTo('old@example.com');
+        $newAddressMail     = $this->getMailTo('new@example.com');
+        self::assertSame('Bestätigen Sie die Änderung Ihrer E-Mail-Adresse bei „Müller & Söhne“', $this->getSubjectOf($currentAddressMail));
+        self::assertSame('Bestätigen Sie Ihre E-Mail-Adresse bei „Müller & Söhne“', $this->getSubjectOf($newAddressMail));
+
+        [$currentAddressText, $currentAddressHtml] = $this->getTextAndHtmlOf($currentAddressMail);
+        [$newAddressText, $newAddressHtml]         = $this->getTextAndHtmlOf($newAddressMail);
+
+        foreach ([$currentAddressText, $currentAddressHtml, $newAddressText, $newAddressHtml] as $body) {
+            self::assertStringContainsString('Bestätigungscode für Ihre E-Mail-Adresse', $body);
+            self::assertStringContainsString('Der Code läuft in 15 Minuten ab.', $body);
+        }
+
+        foreach ([$currentAddressText, $currentAddressHtml] as $body) {
+            self::assertStringContainsString('hat angefordert, die E-Mail-Adresse des Kontos in new@example.com zu ändern.', $body);
+            self::assertStringContainsString('zusammen mit dem Code, der an die neue Adresse gesendet wurde.', $body);
+            self::assertStringContainsString('Ändern Sie Ihr Passwort', $body);
+        }
+
+        foreach ([$newAddressText, $newAddressHtml] as $body) {
+            self::assertStringContainsString('Diese E-Mail-Adresse wurde für ein Backend-Konto bei', $body);
+            self::assertStringContainsString('Geben Sie diesen Code auf der Bestätigungsseite der Benutzereinstellungen ein.', $body);
+            self::assertStringContainsString('Wenn Sie dieses Konto nicht kennen, ignorieren Sie diese E-Mail.', $body);
+        }
+    }
+
+    /**
+     * Another user is the one of the current request, so its language must not decide.
+     *
+     * @param non-empty-string $subjectStart
+     */
+    #[Test]
+    #[TestWith(['de', 'en', 'Bestätigen Sie '], 'German recipient, English user of the request')]
+    #[TestWith(['en', 'de', 'Confirm '], 'English recipient, German user of the request')]
+    #[TestWith(['', 'de', 'Confirm '], 'recipient without a language, German user of the request')]
+    public function mailsUseTheLanguageOfTheirRecipient(string $recipientLanguage, string $otherLanguage, string $subjectStart): void
+    {
+        $this->setLanguage(self::EDITOR, $recipientLanguage);
+        $this->setLanguage(1, $otherLanguage);
+        $this->logIn(self::EDITOR);
+        $recipient = $this->getBackendUser();
+        $this->logIn(1);
+
+        $outcome = $this->get(EmailChangeConfirmation::class)
+            ->request($this->createRequest('user_setup', 'POST'), $recipient, 'new@example.com');
+
+        self::assertSame(RequestOutcome::Requested, $outcome);
+        self::assertStringStartsWith($subjectStart, $this->getSubjectOf($this->getMailTo('old@example.com')));
+        self::assertStringStartsWith($subjectStart, $this->getSubjectOf($this->getMailTo('new@example.com')));
     }
 
     #[Test]
@@ -217,7 +282,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $this->submitConfirmation($codes);
 
         self::assertSame('admin-set@example.com', $this->getStoredEmailAddress(self::EDITOR));
-        self::assertNull($this->get(\Lufox\LfBeEmailConfirm\Service\EmailChangeConfirmation::class)->getPendingEmailAddress($GLOBALS['BE_USER']));
+        self::assertNull($this->get(EmailChangeConfirmation::class)->getPendingEmailAddress($GLOBALS['BE_USER']));
     }
 
     #[Test]
@@ -1027,6 +1092,13 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         $GLOBALS['TCA'] = $tca;
     }
 
+    private function setLanguage(int $uid, string $language): void
+    {
+        $this->getConnectionPool()
+            ->getConnectionForTable('be_users')
+            ->update('be_users', ['lang' => $language], ['uid' => $uid]);
+    }
+
     private function logIn(int $uid): void
     {
         $this->backendUser = $this->setUpBackendUser($uid);
@@ -1103,7 +1175,7 @@ final class EmailChangeConfirmationTest extends FunctionalTestCase
         } else {
             $data = [
                 'save'              => '1',
-                'be_users_settings' => [$uid => ['be_users__email' => $emailAddress, 'user_settings__titleLen' => '50']],
+                'be_users_settings' => [$uid => ['be_users__email' => $emailAddress, 'be_users__lang' => $this->getUserField('lang'), 'user_settings__titleLen' => '50']],
             ];
 
             if ($newPassword !== '') {
