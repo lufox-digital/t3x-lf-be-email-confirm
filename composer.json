@@ -68,7 +68,7 @@
     "extra": {
         "typo3/cms": {
             "extension-key": "lf_be_email_confirm",
-            "version": "0.1.0",
+            "version": "0.1.1",
             "web-dir": ".Build/Web",
             "Package": {
                 "providesPackages": {}

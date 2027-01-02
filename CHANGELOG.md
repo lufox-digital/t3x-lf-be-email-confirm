@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2027-01-02
+
+### Added
+
+- German labels, messages and emails. The emails use the backend language of the user who
+  changes the address.
+
+### Changed
+
+- The user name and the new address in the HTML email are no longer bold.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added
