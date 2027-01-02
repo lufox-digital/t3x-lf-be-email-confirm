@@ -31,6 +31,14 @@ included.
 - Conventional Commits; commit with `git commit -S --signoff`.
 - `declare(strict_types=1)` in all PHP files except `ext_emconf.php`.
 - PHPStan level 10, php-cs-fixer with the shared config of `netresearch/typo3-ci-workflows`.
+- Every label of the extension and every text in its email templates stands in
+  `Resources/Private/Language/locallang.xlf` and, translated with "Sie", in
+  `Resources/Private/Language/de.locallang.xlf`. Exceptions: `ext_conf_template.txt`, labels of
+  TYPO3 itself and the email footer of TYPO3. Change both files together: the same keys in the
+  same order, the English `<source>` repeated in the German file, the same placeholders.
+  `Tests/Functional/GermanTranslationTest.php` checks this, but not the wording. A change of
+  `button.confirm` also changes its name inside `change.requested` and
+  `change.requested.firstAddress`.
 - Do not commit `composer.lock`.
 - Never store a new email address from the user settings without a confirmed code. One
   exception is intended: an administrator in switch-user mode stores the address directly,

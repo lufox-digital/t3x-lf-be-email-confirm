@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="en" target-language="de" datatype="plaintext" original="EXT:lf_be_email_confirm/Resources/Private/Language/locallang.xlf" date="2027-01-01T00:00:00Z" product-name="lf_be_email_confirm">
+    <header/>
+    <body>
+      <trans-unit id="title">
+        <source>Email address</source>
+        <target>E-Mail-Adresse</target>
+      </trans-unit>
+      <trans-unit id="change.requested">
+        <source>Confirmation codes were sent to your current and to the new email address. Your email address changes after you enter both codes on the confirmation page. Open it with the button &quot;Confirm new email address&quot; in the module header. Until then, your current email address stays in use.</source>
+        <target>An Ihre aktuelle und an die neue E-Mail-Adresse wurde je ein Bestätigungscode gesendet. Ihre E-Mail-Adresse ändert sich, sobald Sie beide Codes auf der Bestätigungsseite eingegeben haben. Öffnen Sie die Seite mit der Schaltfläche „Neue E-Mail-Adresse bestätigen“ im Modulkopf. Bis dahin gilt weiterhin Ihre aktuelle E-Mail-Adresse.</target>
+      </trans-unit>
+      <trans-unit id="change.requested.firstAddress">
+        <source>A confirmation code was sent to the new email address. The address is stored after you enter the code on the confirmation page. Open it with the button &quot;Confirm new email address&quot; in the module header.</source>
+        <target>An die neue E-Mail-Adresse wurde ein Bestätigungscode gesendet. Die Adresse wird gespeichert, sobald Sie den Code auf der Bestätigungsseite eingegeben haben. Öffnen Sie die Seite mit der Schaltfläche „Neue E-Mail-Adresse bestätigen“ im Modulkopf.</target>
+      </trans-unit>
+      <trans-unit id="change.rateLimited">
+        <source>Too many confirmation codes were requested or entered. Your email address was not changed. Try again in one hour, or ask an administrator.</source>
+        <target>Es wurden zu viele Bestätigungscodes angefordert oder eingegeben. Ihre E-Mail-Adresse wurde nicht geändert. Versuchen Sie es in einer Stunde erneut oder wenden Sie sich an einen Administrator.</target>
+      </trans-unit>
+      <trans-unit id="change.mailFailed">
+        <source>At least one confirmation email could not be sent. Your email address was not changed. Codes that you have received are not valid. Ask an administrator for help.</source>
+        <target>Mindestens eine E-Mail mit einem Bestätigungscode konnte nicht gesendet werden. Ihre E-Mail-Adresse wurde nicht geändert. Codes, die Sie erhalten haben, sind ungültig. Bitten Sie einen Administrator um Hilfe.</target>
+      </trans-unit>
+      <trans-unit id="change.disallowed">
+        <source>You cannot change your email address yourself. Ask an administrator to change it.</source>
+        <target>Sie können Ihre E-Mail-Adresse nicht selbst ändern. Bitten Sie einen Administrator, sie zu ändern.</target>
+      </trans-unit>
+      <trans-unit id="change.invalidAddress">
+        <source>The new email address is not valid. Your email address was not changed.</source>
+        <target>Die neue E-Mail-Adresse ist ungültig. Ihre E-Mail-Adresse wurde nicht geändert.</target>
+      </trans-unit>
+      <trans-unit id="change.removalNotAllowed">
+        <source>You cannot remove your email address in the user settings. An administrator can remove it in the backend user record.</source>
+        <target>Sie können Ihre E-Mail-Adresse in den Benutzereinstellungen nicht entfernen. Ein Administrator kann sie im Datensatz des Backend-Benutzers entfernen.</target>
+      </trans-unit>
+      <trans-unit id="button.confirm">
+        <source>Confirm new email address</source>
+        <target>Neue E-Mail-Adresse bestätigen</target>
+      </trans-unit>
+      <trans-unit id="confirm.title">
+        <source>Confirm your new email address</source>
+        <target>Bestätigen Sie Ihre neue E-Mail-Adresse</target>
+      </trans-unit>
+      <trans-unit id="confirm.text">
+        <source>Confirmation codes were sent to your current and to the new email address. Enter both to change your email address to &quot;%s&quot;.</source>
+        <target>An Ihre aktuelle und an die neue E-Mail-Adresse wurde je ein Bestätigungscode gesendet. Geben Sie beide Codes ein, um Ihre E-Mail-Adresse in „%s“ zu ändern.</target>
+      </trans-unit>
+      <trans-unit id="confirm.text.firstAddress">
+        <source>A confirmation code was sent to &quot;%s&quot;. Enter it to store this email address.</source>
+        <target>An „%s“ wurde ein Bestätigungscode gesendet. Geben Sie ihn ein, um diese E-Mail-Adresse zu speichern.</target>
+      </trans-unit>
+      <trans-unit id="confirm.code">
+        <source>Confirmation code</source>
+        <target>Bestätigungscode</target>
+      </trans-unit>
+      <trans-unit id="confirm.code.current">
+        <source>Code from your current email address</source>
+        <target>Code aus der E-Mail an Ihre aktuelle Adresse</target>
+      </trans-unit>
+      <trans-unit id="confirm.code.new">
+        <source>Code from the new email address</source>
+        <target>Code aus der E-Mail an die neue Adresse</target>
+      </trans-unit>
+      <trans-unit id="confirm.submit">
+        <source>Confirm</source>
+        <target>Bestätigen</target>
+      </trans-unit>
+      <trans-unit id="confirm.cancel">
+        <source>Cancel the change</source>
+        <target>Änderung abbrechen</target>
+      </trans-unit>
+      <trans-unit id="confirm.confirmed">
+        <source>Your email address was changed.</source>
+        <target>Ihre E-Mail-Adresse wurde geändert.</target>
+      </trans-unit>
+      <trans-unit id="confirm.cancelled">
+        <source>The change of your email address was cancelled.</source>
+        <target>Die Änderung Ihrer E-Mail-Adresse wurde abgebrochen.</target>
+      </trans-unit>
+      <trans-unit id="confirm.wrongCode">
+        <source>The confirmation code is wrong. Your email address was not changed. Enter the code again.</source>
+        <target>Der Bestätigungscode ist falsch. Ihre E-Mail-Adresse wurde nicht geändert. Geben Sie den Code erneut ein.</target>
+      </trans-unit>
+      <trans-unit id="confirm.wrongCode.twoCodes">
+        <source>At least one confirmation code is wrong. Your email address was not changed. Enter both codes again.</source>
+        <target>Mindestens ein Bestätigungscode ist falsch. Ihre E-Mail-Adresse wurde nicht geändert. Geben Sie beide Codes erneut ein.</target>
+      </trans-unit>
+      <trans-unit id="confirm.codeMissing">
+        <source>Enter the code from each email. Your email address was not changed.</source>
+        <target>Geben Sie den Code aus jeder E-Mail ein. Ihre E-Mail-Adresse wurde nicht geändert.</target>
+      </trans-unit>
+      <trans-unit id="confirm.ended">
+        <source>The change of your email address ended before it was confirmed. Its codes are no longer valid.</source>
+        <target>Die Änderung Ihrer E-Mail-Adresse wurde beendet, bevor sie bestätigt wurde. Die zugehörigen Codes sind nicht mehr gültig.</target>
+      </trans-unit>
+      <trans-unit id="confirm.disallowed">
+        <source>The change of your email address ended before it was confirmed. You cannot change your email address yourself. Ask an administrator to change it.</source>
+        <target>Die Änderung Ihrer E-Mail-Adresse wurde beendet, bevor sie bestätigt wurde. Sie können Ihre E-Mail-Adresse nicht selbst ändern. Bitten Sie einen Administrator, sie zu ändern.</target>
+      </trans-unit>
+      <trans-unit id="confirm.rateLimited">
+        <source>Too many confirmation codes were entered. The change of your email address ended before it was confirmed. Try again in one hour, or ask an administrator.</source>
+        <target>Es wurden zu viele Bestätigungscodes eingegeben. Die Änderung Ihrer E-Mail-Adresse wurde beendet, bevor sie bestätigt wurde. Versuchen Sie es in einer Stunde erneut oder wenden Sie sich an einen Administrator.</target>
+      </trans-unit>
+      <trans-unit id="confirm.nothingPending">
+        <source>No change of your email address waits for confirmation. A code is valid for 15 minutes.</source>
+        <target>Es gibt keine Änderung Ihrer E-Mail-Adresse, die auf eine Bestätigung wartet. Ein Code ist 15 Minuten gültig.</target>
+      </trans-unit>
+      <trans-unit id="confirm.invalidForm">
+        <source>The form expired. Enter the code from each email again.</source>
+        <target>Das Formular ist abgelaufen. Geben Sie den Code aus jeder E-Mail erneut ein.</target>
+      </trans-unit>
+      <trans-unit id="mail.subject.current">
+        <source>Confirm the change of your email address at &quot;%s&quot;</source>
+        <target>Bestätigen Sie die Änderung Ihrer E-Mail-Adresse bei „%s“</target>
+      </trans-unit>
+      <trans-unit id="mail.subject.new">
+        <source>Confirm your email address at &quot;%s&quot;</source>
+        <target>Bestätigen Sie Ihre E-Mail-Adresse bei „%s“</target>
+      </trans-unit>
+      <trans-unit id="mail.title">
+        <source>Confirmation code for your email address</source>
+        <target>Bestätigungscode für Ihre E-Mail-Adresse</target>
+      </trans-unit>
+      <trans-unit id="mail.reason.current">
+        <source>The backend user %1$s at &quot;%2$s&quot; asked to change the email address of the account to %3$s.</source>
+        <target>Der Backend-Benutzer %1$s bei „%2$s“ hat angefordert, die E-Mail-Adresse des Kontos in %3$s zu ändern.</target>
+      </trans-unit>
+      <trans-unit id="mail.reason.new">
+        <source>Somebody entered this email address for a backend account at &quot;%s&quot;.</source>
+        <target>Diese E-Mail-Adresse wurde für ein Backend-Konto bei „%s“ eingegeben.</target>
+      </trans-unit>
+      <trans-unit id="mail.instruction.current">
+        <source>Enter this code on the confirmation page of the user settings, together with the code that was sent to the new address.</source>
+        <target>Geben Sie diesen Code auf der Bestätigungsseite der Benutzereinstellungen ein, zusammen mit dem Code, der an die neue Adresse gesendet wurde.</target>
+      </trans-unit>
+      <trans-unit id="mail.instruction.new">
+        <source>Enter this code on the confirmation page of the user settings.</source>
+        <target>Geben Sie diesen Code auf der Bestätigungsseite der Benutzereinstellungen ein.</target>
+      </trans-unit>
+      <trans-unit id="mail.validity">
+        <source>The code expires in %s minutes.</source>
+        <target>Der Code läuft in %s Minuten ab.</target>
+      </trans-unit>
+      <trans-unit id="mail.notRequested.current">
+        <source>If you did not ask for this, do not enter the code. Change your password, because somebody else may know it.</source>
+        <target>Wenn Sie diese Änderung nicht angefordert haben, geben Sie den Code nicht ein. Ändern Sie Ihr Passwort, denn eine andere Person könnte es kennen.</target>
+      </trans-unit>
+      <trans-unit id="mail.notRequested.new">
+        <source>If you do not know this account, ignore this email.</source>
+        <target>Wenn Sie dieses Konto nicht kennen, ignorieren Sie diese E-Mail.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

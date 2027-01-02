@@ -44,8 +44,19 @@ The extension uses the PSR-14 event
 
 ..  _known-limits-language:
 
-English only
-============
+English and German
+==================
 
-The labels, messages and emails of the extension are in English. It contains no
-translations.
+The labels, messages and emails of the extension are in English and German.
+Backend languages for which TYPO3 falls back to German, such as Luxembourgish,
+show the German text, and all others show the English text. The emails use the
+backend language of the user who changes the address, also the email to the new
+address.
+
+These texts do not come from the language files of the extension:
+
+*   The footer of the emails is part of the layout :file:`SystemEmail` of TYPO3
+    and is in English. On TYPO3 14.3, a language pack can translate its last line.
+*   Labels of TYPO3 itself, such as :guilabel:`Go back`, need the language pack
+    of TYPO3.
+*   TYPO3 shows the extension configuration in English only.
